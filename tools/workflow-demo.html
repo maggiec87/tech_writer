@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docs-as-Code 6 步工作流示例 | Tech Writer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../index.html#workflow" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition">← 返回工作流</a>
+        <h1 class="font-semibold text-sm sm:text-base">Docs-as-Code 端到端工程示例</h1>
+      </div>
+      <button id="themeBtn" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800">明暗切换</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/20 text-sm leading-relaxed">
+      <p class="font-semibold text-indigo-800 dark:text-indigo-200 mb-1">示例场景：新增一个 Webhook 回调接口的文档交付全流程</p>
+      <p class="text-slate-700 dark:text-slate-300">点击左侧步骤或直接向下滚动，查看每个环节的<strong>真实配置文件、代码片段与验收标准</strong>。所有代码均支持一键复制。</p>
+    </div>
+
+    <div id="stepsContainer" class="space-y-6"></div>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-400 flex items-center justify-between border-t border-slate-200/70 dark:border-slate-800/70">
+    <span>Tech Writer Docs-as-Code Demo · GitHub Pages</span>
+    <span>Updated: <time class="tool-updated font-mono">2026-12-23</time></span>
+  </footer>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    if (localStorage.getItem("tw_theme") === "dark") document.documentElement.classList.add("dark");
+    $("#themeBtn").addEventListener("click", () => {
+      localStorage.setItem("tw_theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+    });
+
+    const demoSteps = [
+      {
+        num: "01",
+        title: "Git & PR 协作（文档与代码同仓）",
+        file: ".github/PULL_REQUEST_TEMPLATE.md",
+        desc: "通过 PR 模板强制确认接口变更是否同步更新文档，避免线上代码与文档脱节。",
+        code: `## 变更说明
+- 关联功能：新增 \`POST /v1/webhooks\` 回调配置接口
+
+## 文档自检清单
+- [ ] 已更新 \`openapi.yaml\` 并补齐请求/响应示例
+- [ ] 已同步更新 \`docs/webhooks.md\` 验签排障说明
+- [ ] 已本地通过 markdownlint 与术语检查`,
+        check: "CODEOWNERS 自动请求 Technical Writer Review。"
+      },
+      {
+        num: "02",
+        title: "Markdown / MDX 结构化编写",
+        file: "docs/webhooks/verify-signature.md",
+        desc: "显式写出前置条件、操作步骤与验证结果，段落自包含，方便人读也方便 RAG 分片检索。",
+        code: `---
+title: 校验 Webhook 签名
+updatedAt: 2026-12-23
+category: how-to
+---
+
+## 前置条件
+- 已在控制台获取 \`WEBHOOK_SECRET\`（长度 32 位）
+- 回调接口必须为公网可访问的 HTTPS 地址
+
+## 验证步骤
+1. 从请求头读取 \`X-Signature\` 与原始请求体（raw body）。
+2. 使用 HMAC-SHA256 计算签名并与 \`X-Signature\` 比对。
+3. 比对一致后在 5 秒内返回 HTTP \`200 OK\`。`,
+        check: "无跨段弱引用（如“详见上方”），包含明确成功信号。"
+      },
+      {
+        num: "03",
+        title: "OpenAPI 3.1 契约定义",
+        file: "openapi/webhooks.yaml",
+        desc: "以 OpenAPI 文件作为单一数据源（Single Source of Truth），直接驱动交互式 API 文档。",
+        code: `openapi: 3.1.0
+info:
+  title: Webhook API
+  version: 1.0.0
+paths:
+  /v1/webhooks:
+    post:
+      summary: 注册 Webhook 回调地址
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, events]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://api.example.com/hooks/order
+                events:
+                  type: array
+                  items: { type: string }
+                  example: ["order.paid"]
+      responses:
+        "201": { description: 创建成功 }
+        "400": { description: URL 非 HTTPS 或参数缺失 }`,
+        check: "通过 Spectral 规范校验，字段均附带 example。"
+      },
+      {
+        num: "04",
+        title: "自动化 Lint 与死链检查",
+        file: ".markdownlint-cli2.json",
+        desc: "在 CI 中自动拦截标题跳级、格式错误与禁用词，让人工评审专注逻辑本身。",
+        code: `{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD033": false,
+    "MD041": true
+  },
+  "globs": ["**/*.md", "!node_modules/**"]
+}`,
+        check: "配合 lychee-action 扫描死链，PR 阶段即拦截问题。"
+      },
+      {
+        num: "05",
+        title: "AI 辅助审校与 llms.txt 同步",
+        file: "llms.txt",
+        desc: "使用固定 Prompt 检查草稿中的隐藏假设，并在根目录维护标准 llms.txt 索引。",
+        code: `# Tech Writer Docs & Tools
+
+> API 参考、Docs-as-Code 实践与纯前端文档工具集。
+
+## Docs
+- [Webhook 签名校验](https://maggiec87.github.io/tech_writer/docs/webhooks/verify-signature.md): 接收回调前的 HMAC-SHA256 验签步骤。
+- [Markdown 排版检查器](https://maggiec87.github.io/tech_writer/tools/md-lint.html): 检测中英文空格与自定义术语规范。`,
+        check: "AI 仅作辅助查漏，技术事实与错误码由人工核实。"
+      },
+      {
+        num: "06",
+        title: "GitHub Actions 自动构建与发布",
+        file: ".github/workflows/deploy-pages.yml",
+        desc: "合入 main 分支或每天定时触发：先跑质检，再同步 updatedAt 日期并发布到 GitHub Pages。",
+        code: `on:
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: "0 17 * * *" # UTC+8 每天 01:00
+  workflow_dispatch:
+
+jobs:
+  quality-check:
+    # 运行 markdownlint 与 lychee 死链检查
+  deploy:
+    needs: quality-check
+    # 同步 index.html 与 tools/*.html 的 yyyy-mm-dd 日期后部署至 Pages`,
+        check: "零回写死循环，Actions 绿勾后线上即时生效。"
+      }
+    ];
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    $("#stepsContainer").innerHTML = demoSteps.map((st, idx) => `
+      <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">STEP ${st.num}</span>
+            <h2 class="text-lg font-semibold mt-0.5">${st.title}</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${st.desc}</p>
+          </div>
+          <span class="self-start sm:self-center text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">${st.file}</span>
+        </div>
+        <div class="relative bg-slate-950 text-slate-100 p-4 overflow-x-auto">
+          <button data-copy="${idx}" class="absolute top-3 right-3 text-[11px] px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 transition">复制</button>
+          <pre class="text-xs font-mono leading-relaxed pr-14"><code>${escapeHtml(st.code)}</code></pre>
+        </div>
+        <div class="px-5 py-3 bg-emerald-50/50 dark:bg-emerald-500/5 text-xs text-emerald-800 dark:text-emerald-300">
+          <strong>验收标准：</strong>${st.check}
+        </div>
+      </section>
+    `).join("");
+
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const text = demoSteps[btn.dataset.copy].code;
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = "已复制 ✓";
+        setTimeout(() => (btn.textContent = old), 1500);
+      });
+    });
+  </script>
+</body>
+</html>

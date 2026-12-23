@@ -130,9 +130,10 @@
     <!-- 2. Docs-as-Code 工作流 -->
     <section id="workflow" class="py-16 border-b border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
       <div class="mb-8">
-        <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Docs-as-Code Pipeline</p>
+        <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Docs-as-Code Pipeline</p> 
         <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">我的文档工程工作流</h2>
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">像开发软件一样编写、校验、测试和发布文档，确保与研发团队零摩擦协作。</p>
+        <a href="./tools/workflow-demo.html" ...>查看完整 6 步端到端配置示例 →</a>
       </div>
       <div id="workflowGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
@@ -150,6 +151,9 @@
         </span>
       </div>
       <div id="aiPracticeGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      <p class="mt-5 px-4 py-3 rounded-xl bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400">
+        <span class="font-semibold text-slate-800 dark:text-slate-200">AI 使用原则：</span>AI 仅用于初稿梳理、术语查漏与结构化检查；所有技术事实、接口参数与边界条件均经过人工核实。
+      </p>
     </section>
 
     <!-- 4. Before / After 改写对比互动板块 -->
@@ -284,29 +288,80 @@
     };
 
     const workflowSteps = [
-      { step: "01", title: "Git & PR 协作", desc: "与研发共处同一仓库，参与代码评审与 Docs PR 审核，确保文档与功能同步上线。" },
-      { step: "02", title: "Markdown / MDX", desc: "模块化组件写作、变量复用与单源多端发布（Single Sourcing）。" },
-      { step: "03", title: "OpenAPI / GraphQL", desc: "基于 OpenAPI 3.1 规范编写接口契约，自动渲染交互式 API Reference。" },
-      { step: "04", title: "Vale / Spectral 校验", desc: "通过 CI 自动执行术语一致性、被动语态及 API 规范 Lint 检查。" },
-      { step: "05", title: "AI 辅助审校", desc: "结合定制 Prompt 对草稿进行可读性评分、多语言初翻及边界条件查漏。" },
-      { step: "06", title: "CI/CD 自动部署", desc: "借助 GitHub Actions 自动构建 Docusaurus / VitePress 并发布至 Pages。" }
+      {
+        step: "01",
+        title: "Git & PR 协作",
+        desc: "与研发同仓维护文档，在 PR 阶段同步评审参数变更、错误码与迁移说明，杜绝“功能上线文档滞后”。",
+        artifact: "Docs PR Template / Commit 规范",
+        tools: "Git, GitHub PR, CODEOWNERS",
+        standard: "涉及 API 变更的 PR 必须附带文档更新或标记 docs-not-needed"
+      },
+      {
+        step: "02",
+        title: "Markdown / MDX 模块化",
+        desc: "按 Diátaxis 框架拆分目录，使用 Frontmatter 元数据与可复用片段（Snippets）实现单源多端复用。",
+        artifact: "结构化 .md / .mdx 源文件",
+        tools: "Markdown, MDX, Frontmatter",
+        standard: "单一页面职责清晰，禁用“如上所述”等跨段弱引用"
+      },
+      {
+        step: "03",
+        title: "OpenAPI / GraphQL 契约",
+        desc: "以 OpenAPI 3.1 YAML 作为单一数据源（Single Source of Truth），自动生成交互式 API Reference 与示例。",
+        artifact: "openapi.yaml + Spectral 规则集",
+        tools: "OpenAPI 3.1, Redocly, Spectral",
+        standard: "所有接口必须包含请求示例、200/4xx 响应与字段约束"
+      },
+      {
+        step: "04",
+        title: "自动化 Lint 与死链检查",
+        desc: "在 CI 中自动执行 markdownlint 语法检查、Vale 术语/语态校验以及 Lychee 死链扫描。",
+        artifact: ".markdownlint-cli2.json / .vale.ini",
+        tools: "markdownlint, Vale, Lychee",
+        standard: "主分支合并前实现零语法报错、零死链与术语零冲突"
+      },
+      {
+        step: "05",
+        title: "AI 辅助审校与索引",
+        desc: "利用定制 Prompt 排查草稿中的隐性前置条件与歧义，并同步维护面向 RAG/Agent 的 /llms.txt 索引。",
+        artifact: "审校清单 + llms.txt",
+        tools: "Prompt 模板, llms.txt, RAG 切片规范",
+        standard: "AI 仅做辅助查漏与初翻，技术准确性与定稿由人工把关"
+      },
+      {
+        step: "06",
+        title: "CI/CD 自动构建与发布",
+        desc: "通过 GitHub Actions 完成质量门禁、自动同步站内 updatedAt 日期（yyyy-mm-dd）并发布至 GitHub Pages。",
+        artifact: ".github/workflows/deploy-pages.yml",
+        tools: "GitHub Actions, GitHub Pages, Node.js",
+        standard: "支持 push 自动触发、定时刷新与 PR 预览链接"
+      }
     ];
 
     const aiPracticesData = [
       {
         tag: "LLM-Friendly Docs",
-        title: "提供 /llms.txt 与高语义 Markdown",
-        desc: "在文档站点根目录维护标准 llms.txt 索引，并采用扁平清晰的标题层级与显式前置条件，显著提升 Cursor / Copilot 等工具的上下文命中率。"
-      },
-      {
-        tag: "AI Workflow",
-        title: "自动化 API 变更摘要与术语审校",
-        desc: "利用 Git Diff + 结构化 Prompt 自动生成 Release Notes 初稿与 Breaking Changes 检查清单，人工聚焦逻辑核实与开发者引导。"
+        title: "维护标准 /llms.txt 与高语义索引",
+        desc: "在文档站根目录维护符合规范的 llms.txt，用简短摘要与分级链接显式标注核心教程、API 契约与变更日志，减少 AI 助手抓取无关导航页。",
+        example: "在 tech_writer 仓库提供 llms.txt 索引，并配套纯前端生成器方便团队维护。",
+        artifact: "llms.txt + 在线生成器",
+        link: "./tools/llms-txt-gen.html"
       },
       {
         tag: "RAG Optimization",
-        title: "面向知识库分片（Chunking）的内容设计",
-        desc: "控制单段语义完整性，减少模糊代词指代（如“如上所述”），让企业内部客服 Bot 与开发者问答助手回答更精准。"
+        title: "面向知识库分片（Chunking）的内容写作",
+        desc: "将长文档拆成“语义自包含”的小节：显式写明主语、前置条件与适用版本，消除“如上所述”“见下图”等跨段弱引用，避免切片后上下文断裂。",
+        example: "把混合了背景、步骤和排障的大段文字拆为独立的 H2/H3 块与标准化错误码表。",
+        artifact: "AI 友好写作自检清单",
+        link: "./tools/workflow-demo.html"
+      },
+      {
+        tag: "AI Workflow",
+        title: "Diff 驱动的审校与 Release Notes 工作流",
+        desc: "基于 Git Diff 与固定 Prompt 模板自动提取参数增删、破坏性变更与术语差异，生成初稿后由人工核实技术准确性、边界条件与迁移代码。",
+        example: "用结构化 Prompt 模板把零散的 PR 描述整理为 New / Improved / Breaking 三栏。",
+        artifact: "TW Prompt 模板生成器",
+        link: "./tools/prompt-builder.html"
       }
     ];
 
@@ -505,19 +560,37 @@
 
     // 渲染 Docs-as-Code 工作流
     $("#workflowGrid").innerHTML = workflowSteps.map(w => `
-      <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 hover:border-brand-500/40 transition">
-        <span class="text-xs font-mono font-semibold text-brand-600 dark:text-indigo-400">STEP ${w.step}</span>
-        <h3 class="mt-2 font-semibold text-slate-900 dark:text-white">${w.title}</h3>
-        <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${w.desc}</p>
+      <div class="flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 hover:border-brand-500/40 transition">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-mono font-semibold text-brand-600 dark:text-indigo-400">STEP ${w.step}</span>
+            <span class="text-[11px] font-mono text-slate-400">${w.artifact}</span>
+          </div>
+          <h3 class="font-semibold text-slate-900 dark:text-white">${w.title}</h3>
+          <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${w.desc}</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5 text-xs">
+          <p class="text-slate-500 dark:text-slate-400"><span class="font-medium text-slate-700 dark:text-slate-300">工具链：</span>${w.tools}</p>
+          <p class="text-emerald-700 dark:text-emerald-400"><span class="font-medium">验收：</span>${w.standard}</p>
+        </div>
       </div>
     `).join("");
 
     // 渲染 AI 实践
-    $("#aiPracticeGrid").innerHTML = aiPracticesData.map(item => `
-      <div class="p-5 rounded-2xl bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-900/50 border border-slate-200/80 dark:border-slate-800/80">
-        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/20">${item.tag}</span>
-        <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">${item.title}</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${item.desc}</p>
+    $("#aiPracticeGrid").innerHTML = aiPracticesData.map(i => `
+      <div class="flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-900/50 border border-slate-200/80 dark:border-slate-800/80">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/20">${i.tag}</span>
+          <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">${i.title}</h3>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${i.desc}</p>
+          <div class="mt-3 p-3 rounded-xl bg-slate-100/70 dark:bg-slate-800/50 text-xs text-slate-600 dark:text-slate-300">
+            <span class="font-medium text-slate-800 dark:text-slate-100">落地示例：</span>${i.example}
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="font-mono text-slate-400">${i.artifact}</span>
+          <a href="${i.link}" class="font-medium text-brand-600 dark:text-indigo-400 hover:underline">查看示例 →</a>
+        </div>
       </div>
     `).join("");
 

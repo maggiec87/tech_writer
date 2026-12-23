@@ -1,0 +1,51 @@
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD024": {
+      "siblings_only": true
+    },
+    "MD025": {
+      "front_matter_title": "^\\s*title\\s*:"
+    },
+    "MD026": {
+      "punctuation": ".,;:!。，；：！"
+    },
+    "MD033": {
+      "allowed_elements": [
+        "br",
+        "details",
+        "summary",
+        "img",
+        "a",
+        "span",
+        "div",
+        "sub",
+        "sup",
+        "kbd",
+        "time"
+      ]
+    },
+    "MD034": false,
+    "MD041": true,
+    "MD046": {
+      "style": "fenced"
+    },
+    "MD049": {
+      "style": "asterisk"
+    },
+    "MD050": {
+      "style": "asterisk"
+    }
+  },
+  "globs": [
+    "**/*.md",
+    "!node_modules/**",
+    "!.git/**"
+  ],
+  "ignores": [
+    "CHANGELOG.md",
+    "tools/**/*.md"
+  ],
+  "fix": false
+}

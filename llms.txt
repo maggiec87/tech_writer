@@ -1,0 +1,15 @@
+# Technical Writer Portfolio & Tools
+
+> 个人作品集、Docs-as-Code 端到端工作流示例与纯前端技术写作工具集，托管于 GitHub Pages。
+
+## Core Pages
+- [主页与作品集](https://maggiec87.github.io/tech_writer/): 展示 Technical Writer 职业定位、Case Study 案例研究、Before/After 改写对比与分层技能矩阵。
+- [Docs-as-Code 6 步工作流示例](https://maggiec87.github.io/tech_writer/tools/workflow-demo.html): 包含 PR 模板、Markdown 结构化示例、OpenAPI 3.1 契约、markdownlint 与 GitHub Actions 部署配置。
+
+## Online Tools
+- [Markdown 术语与排版检查器](https://maggiec87.github.io/tech_writer/tools/md-lint.html): 检测中英文混排空格、常见标点误用与自定义术语词表，支持一键修复。
+- [llms.txt 在线生成器](https://maggiec87.github.io/tech_writer/tools/llms-txt-gen.html): 可视化录入站点与目录分组，实时生成并下载标准 llms.txt。
+- [TW Prompt 模板生成器](https://maggiec87.github.io/tech_writer/tools/prompt-builder.html): 内置 API 审校、Release Notes 提取与术语对照提示词模板。
+- [OpenAPI Paths 速览与 Diff](https://maggiec87.github.io/tech_writer/tools/openapi-diff.html): 纯前端对比两版 OpenAPI JSON 的接口增删与潜在破坏性变更。
+- [URL Slug & 锚点规范工具](https://maggiec87.github.io/tech_writer/tools/slug-gen.html): 批量生成小写短横线锚点并自动处理重名后缀。
+- [文档正则批量替换器](https://maggiec87.github.io/tech_writer/tools/regex-docs.html): 内置图片路径迁移与 Frontmatter 清理预设。
