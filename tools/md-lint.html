@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown 术语与排版检查器 | Tech Writer Tools</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../index.html#tools" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition">← 返回主页</a>
+        <h1 class="font-semibold text-sm sm:text-base">Markdown 术语与排版检查器</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeBtn" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900">明暗切换</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <!-- 工具栏 -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2">
+        <button id="sampleBtn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800">填入示例文本</button>
+        <button id="fixBtn" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 font-medium">一键自动修复</button>
+        <button id="copyBtn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800">复制正文</button>
+        <button id="clearBtn" class="text-xs px-3 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">清空</button>
+      </div>
+      <div id="summaryBadge" class="text-xs font-mono text-slate-500 dark:text-slate-400">共 0 条提示</div>
+    </div>
+
+    <!-- 主工作区 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 flex flex-col gap-2">
+        <label class="text-xs font-medium text-slate-500 dark:text-slate-400">输入 Markdown 草稿（自动跳过代码块）</label>
+        <textarea id="inputText" rows="18" placeholder="在此粘贴你的 Markdown 文档草稿..." class="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-y"></textarea>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <!-- 检查结果 -->
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col max-h-[320px]">
+          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold flex items-center justify-between">
+            <span>检查结果</span>
+            <span id="issueCount" class="font-mono text-amber-600 dark:text-amber-400">0</span>
+          </div>
+          <div id="issuesList" class="p-3 space-y-2 overflow-y-auto text-xs">
+            <p class="text-slate-400 text-center py-8">输入内容后自动实时检查</p>
+          </div>
+        </div>
+
+        <!-- 自定义术语词表 -->
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold">自定义术语替换规则（每行：错误词=>推荐词）</label>
+            <button id="saveTermsBtn" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline">保存词表</button>
+          </div>
+          <textarea id="termsInput" rows="5" class="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></textarea>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const defaultTerms = [
+      "github=>GitHub",
+      "markdown=>Markdown",
+      "api key=>API Key",
+      "openapi=>OpenAPI",
+      "登录账号=>登录账户",
+      "登陆=>登录"
+    ].join("\n");
+
+    const $ = (s) => document.querySelector(s);
+    const savedTheme = localStorage.getItem("tw_theme");
+    if (savedTheme === "dark") document.documentElement.classList.add("dark");
+    $("#themeBtn").addEventListener("click", () => {
+      localStorage.setItem("tw_theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+    });
+
+    $("#termsInput").value = localStorage.getItem("tw_md_lint_terms") || defaultTerms;
+
+    function parseTerms() {
+      return $("#termsInput").value
+        .split("\n")
+        .map(l => l.trim())
+        .filter(l => l && l.includes("=>"))
+        .map(l => {
+          const [bad, good] = l.split("=>").map(x => x.trim());
+          return { bad, good };
+        })
+        .filter(t => t.bad && t.good && t.bad !== t.good);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function runLint() {
+      const lines = $("#inputText").value.split("\n");
+      const terms = parseTerms();
+      const issues = [];
+      let inCodeBlock = false;
+
+      lines.forEach((rawLine, idx) => {
+        const lineNo = idx + 1;
+        if (/^\s*```/.test(rawLine)) {
+          inCodeBlock = !inCodeBlock;
+          return;
+        }
+        if (inCodeBlock) return;
+
+        // 移除行内代码避免误报
+        const line = rawLine.replace(/`[^`]*`/g, "");
+
+        // 1. 中英文/数字混排缺空格
+        if (/[\u4e00-\u9fa5][A-Za-z0-9]|[A-Za-z0-9][\u4e00-\u9fa5]/.test(line)) {
+          issues.push({ line: lineNo, type: "空格", msg: "中英文或数字之间缺少半角空格", snippet: rawLine.trim() });
+        }
+
+        // 2. 中文语境常见英文逗号/句号
+        if (/[\u4e00-\u9fa5],[ \u4e00-\u9fa5]|[\u4e00-\u9fa5]\.\s*$/.test(line)) {
+          issues.push({ line: lineNo, type: "标点", msg: "中文句子中疑似混用了英文逗号或句号", snippet: rawLine.trim() });
+        }
+
+        // 3. 术语词表检查（精确区分大小写）
+        terms.forEach(({ bad, good }) => {
+          const regex = new RegExp(`(?<![A-Za-z0-9])${bad.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`);
+          if (regex.test(line)) {
+            issues.push({ line: lineNo, type: "术语", msg: `建议将「${bad}」统一为「${good}」`, snippet: rawLine.trim() });
+          }
+        });
+      });
+
+      $("#issueCount").textContent = issues.length;
+      $("#summaryBadge").textContent = `共 ${issues.length} 条提示 · ${lines.length} 行`;
+
+      if (!issues.length) {
+        $("#issuesList").innerHTML = `<p class="text-emerald-600 dark:text-emerald-400 text-center py-8">未发现明显排版或术语问题 ✓</p>`;
+        return;
+      }
+
+      $("#issuesList").innerHTML = issues.map(it => `
+        <div class="p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">L${it.line}</span>
+            <span class="font-medium text-amber-700 dark:text-amber-300">${it.type}</span>
+            <span class="text-slate-600 dark:text-slate-300">${escapeHtml(it.msg)}</span>
+          </div>
+          <p class="font-mono text-[11px] text-slate-500 truncate">${escapeHtml(it.snippet)}</p>
+        </div>
+      `).join("");
+    }
+
+    function autoFix() {
+      const terms = parseTerms();
+      let inCodeBlock = false;
+      const fixed = $("#inputText").value.split("\n").map(line => {
+        if (/^\s*```/.test(line)) { inCodeBlock = !inCodeBlock; return line; }
+        if (inCodeBlock) return line;
+        // 保护行内代码
+        const codes = [];
+        let temp = line.replace(/`[^`]*`/g, m => { codes.push(m); return `__CODE_${codes.length - 1}__`; });
+        // 补中英文空格
+        temp = temp
+          .replace(/([\u4e00-\u9fa5])([A-Za-z0-9])/g, "$1 $2")
+          .replace(/([A-Za-z0-9])([\u4e00-\u9fa5])/g, "$1 $2");
+        // 术语替换
+        terms.forEach(({ bad, good }) => {
+          const regex = new RegExp(`(?<![A-Za-z0-9])${bad.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`, "g");
+          temp = temp.replace(regex, good);
+        });
+        return temp.replace(/__CODE_(\d+)__/g, (_, i) => codes[i]);
+      }).join("\n");
+
+      $("#inputText").value = fixed;
+      runLint();
+    }
+
+    $("#inputText").addEventListener("input", runLint);
+    $("#termsInput").addEventListener("input", runLint);
+    $("#fixBtn").addEventListener("click", autoFix);
+    $("#saveTermsBtn").addEventListener("click", () => {
+      localStorage.setItem("tw_md_lint_terms", $("#termsInput").value);
+      alert("已保存到当前浏览器本地存储");
+    });
+    $("#clearBtn").addEventListener("click", () => { $("#inputText").value = ""; runLint(); });
+    $("#copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText($("#inputText").value);
+      $("#copyBtn").textContent = "已复制!";
+      setTimeout(() => ($("#copyBtn").textContent = "复制正文"), 1500);
+    });
+    $("#sampleBtn").addEventListener("click", () => {
+      $("#inputText").value = [
+        "# 使用github部署markdown文档",
+        "",
+        "在开始前,请确保你已经登陆账号并获取api key。",
+        "推荐配合openapi规范生成参考文档,这样维护成本更低。",
+        "",
+        "```bash",
+        "# 代码块里的github和api key不会被误报",
+        "echo github api key",
+        "```"
+      ].join("\n");
+      runLint();
+    });
+  </script>
+</body>
+</html>

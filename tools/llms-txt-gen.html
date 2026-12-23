@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>llms.txt 在线生成器 | Tech Writer Tools</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../index.html#tools" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition">← 返回主页</a>
+        <h1 class="font-semibold text-sm sm:text-base">llms.txt 在线生成器</h1>
+      </div>
+      <button id="themeBtn" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900">明暗切换</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- 左侧表单 -->
+    <section class="lg:col-span-7 space-y-5">
+      <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 class="text-sm font-semibold">1. 基础信息</h2>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">站点 / 项目名称 (H1 标题)</label>
+            <input id="siteTitle" type="text" value="Tech Writer Portfolio & Tools" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">一句话简介 (Blockquote Summary)</label>
+            <textarea id="siteSummary" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">Technical Writer 个人作品集、Docs-as-Code 实践与免费纯前端文档工具集。</textarea>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">补充说明（可选）</label>
+            <textarea id="siteNotes" rows="2" placeholder="例如：面向 LLM 检索时的引用建议、版本说明等" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">2. 目录分组与链接</h2>
+          <button id="addSectionBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-medium">+ 新增分组</button>
+        </div>
+        <div id="sectionsContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- 右侧预览 -->
+    <section class="lg:col-span-5">
+      <div class="sticky top-20 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <span class="text-xs font-mono font-semibold">llms.txt 实时预览</span>
+          <div class="flex items-center gap-2">
+            <button id="copyBtn" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">复制</button>
+            <button id="downloadBtn" class="text-xs px-3 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 font-medium">下载 llms.txt</button>
+          </div>
+        </div>
+        <pre id="preview" class="p-4 text-xs font-mono whitespace-pre-wrap leading-relaxed bg-slate-50/70 dark:bg-slate-950/60 min-h-[420px] max-h-[75vh] overflow-y-auto"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const savedTheme = localStorage.getItem("tw_theme");
+    if (savedTheme === "dark") document.documentElement.classList.add("dark");
+    $("#themeBtn").addEventListener("click", () => {
+      localStorage.setItem("tw_theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+    });
+
+    const state = {
+      sections: [
+        {
+          heading: "Docs & Tools",
+          links: [
+            { title: "主页与作品集", url: "https://maggiec87.github.io/tech_writer/", desc: "Technical Writer 职业能力、Case Study 与工具聚合页" },
+            { title: "Markdown 术语与排版检查器", url: "https://maggiec87.github.io/tech_writer/tools/md-lint.html", desc: "中英文空格、标点与自定义术语词表实时检测" },
+            { title: "llms.txt 在线生成器", url: "https://maggiec87.github.io/tech_writer/tools/llms-txt-gen.html", desc: "可视化生成标准 llms.txt 索引文件" }
+          ]
+        }
+      ]
+    };
+
+    function generateOutput() {
+      const title = $("#siteTitle").value.trim() || "Untitled";
+      const summary = $("#siteSummary").value.trim();
+      const notes = $("#siteNotes").value.trim();
+      const lines = [`# ${title}`];
+      if (summary) lines.push("", `> ${summary.replace(/\n+/g, " ")}`);
+      if (notes) lines.push("", notes);
+
+      state.sections.forEach(sec => {
+        const heading = sec.heading.trim();
+        const validLinks = sec.links.filter(l => l.title.trim() && l.url.trim());
+        if (!heading || !validLinks.length) return;
+        lines.push("", `## ${heading}`);
+        validLinks.forEach(l => {
+          const descPart = l.desc.trim() ? `: ${l.desc.trim()}` : "";
+          lines.push(`- [${l.title.trim()}](${l.url.trim()})${descPart}`);
+        });
+      });
+
+      const out = lines.join("\n") + "\n";
+      $("#preview").textContent = out;
+      return out;
+    }
+
+    function renderSections() {
+      $("#sectionsContainer").innerHTML = state.sections.map((sec, sIdx) => `
+        <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 space-y-3">
+          <div class="flex items-center gap-2">
+            <input data-sidx="${sIdx}" data-field="heading" type="text" value="${sec.heading.replace(/"/g, "&quot;")}" placeholder="分组标题，如 Docs" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold" />
+            <button data-del-sec="${sIdx}" class="text-xs text-rose-500 px-2 py-1 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg">删组</button>
+          </div>
+          <div class="space-y-2">
+            ${sec.links.map((l, lIdx) => `
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                <input data-sidx="${sIdx}" data-lidx="${lIdx}" data-field="title" type="text" value="${l.title.replace(/"/g, "&quot;")}" placeholder="标题" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs" />
+                <input data-sidx="${sIdx}" data-lidx="${lIdx}" data-field="url" type="url" value="${l.url.replace(/"/g, "&quot;")}" placeholder="https://..." class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-mono" />
+                <input data-sidx="${sIdx}" data-lidx="${lIdx}" data-field="desc" type="text" value="${l.desc.replace(/"/g, "&quot;")}" placeholder="简短描述（可选）" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs" />
+                <button data-del-link="${sIdx}-${lIdx}" class="sm:col-span-1 text-xs text-slate-400 hover:text-rose-500 text-center">✕</button>
+              </div>
+            `).join("")}
+          </div>
+          <button data-add-link="${sIdx}" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">+ 添加一条链接</button>
+        </div>
+      `).join("");
+
+      $("#sectionsContainer").querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const s = state.sections[inp.dataset.sidx];
+          if (inp.dataset.field === "heading") s.heading = inp.value;
+          else s.links[inp.dataset.lidx][inp.dataset.field] = inp.value;
+          generateOutput();
+        });
+      });
+      $("#sectionsContainer").querySelectorAll("[data-del-sec]").forEach(btn => {
+        btn.addEventListener("click", () => { state.sections.splice(btn.dataset.delSec, 1); renderSections(); generateOutput(); });
+      });
+      $("#sectionsContainer").querySelectorAll("[data-add-link]").forEach(btn => {
+        btn.addEventListener("click", () => { state.sections[btn.dataset.addLink].links.push({ title: "", url: "", desc: "" }); renderSections(); generateOutput(); });
+      });
+      $("#sectionsContainer").querySelectorAll("[data-del-link]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [s, l] = btn.dataset.delLink.split("-").map(Number);
+          state.sections[s].links.splice(l, 1);
+          renderSections();
+          generateOutput();
+        });
+      });
+    }
+
+    ["#siteTitle", "#siteSummary", "#siteNotes"].forEach(id => $(id).addEventListener("input", generateOutput));
+    $("#addSectionBtn").addEventListener("click", () => {
+      state.sections.push({ heading: "Optional", links: [{ title: "", url: "", desc: "" }] });
+      renderSections();
+      generateOutput();
+    });
+    $("#copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(generateOutput());
+      $("#copyBtn").textContent = "已复制!";
+      setTimeout(() => ($("#copyBtn").textContent = "复制"), 1500);
+    });
+    $("#downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([generateOutput()], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "llms.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    renderSections();
+    generateOutput();
+  </script>
+</body>
+</html>
