@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Writer | 作品集 & 工具中心 | Maggie's</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+    .glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .kbd {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.1rem 0.4rem; font-size: 0.7rem; font-family: ui-monospace, monospace;
+      border-radius: 0.375rem; border: 1px solid currentColor; opacity: 0.7;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200 selection:bg-brand-500/20 selection:text-brand-600 dark:selection:text-brand-100">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 glass">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 font-semibold tracking-tight text-slate-900 dark:text-white shrink-0">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-indigo-700 text-white flex items-center justify-center text-sm font-mono shadow-sm">TW</span>
+        <span id="navBrandName">Alex Chen</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 text-sm text-slate-600 dark:text-slate-300">
+        <a href="#workflow" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white transition">工作流</a>
+        <a href="#ai-practice" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white transition">AI 实践</a>
+        <a href="#rewrite" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white transition">改写对比</a>
+        <a href="#tools" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white transition">工具中心</a>
+        <a href="#portfolio" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white transition">作品集</a>
+        <a href="#skills" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white transition">技能</a>
+        <a href="#learning" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white transition">学习日志</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" aria-label="切换明暗主题" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-600 dark:text-slate-300 transition">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9H21m-18 0h.34m15.36-6.36l-.24.24M6.34 17.66l-.24.24m12.72 0l-.24-.24M6.34 6.34l-.24-.24M12 7a5 5 0 100 10 5 5 0 000-10z"/></svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <button id="mobileMenuBtn" aria-label="菜单" class="md:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端菜单 -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-1 text-sm">
+      <a href="#workflow" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">Docs-as-Code 工作流</a>
+      <a href="#ai-practice" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">AI × 文档实践</a>
+      <a href="#rewrite" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">Before / After 改写对比</a>
+      <a href="#tools" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">在线工具中心</a>
+      <a href="#portfolio" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">Case Study 作品集</a>
+      <a href="#skills" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">分层技能矩阵</a>
+      <a href="#learning" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">学习日志</a>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+
+    <!-- 1. Hero 区域（含定位标签、状态徽章、简历下载、快捷联系） -->
+    <section class="pt-14 pb-16 md:pt-20 md:pb-20 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="flex flex-wrap items-center gap-2.5 mb-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="heroStatus">Open to Remote / Full-time / Freelance</span>
+        </span>
+        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+          Last updated: <span id="heroUpdated">2026-12-23</span>
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight max-w-3xl">
+        让复杂技术变得清晰易懂，<br class="hidden sm:block" />
+        用工程化思维构建<span class="text-brand-600 dark:text-indigo-400">开发者体验</span>。
+      </h1>
+
+      <p id="heroBio" class="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed"></p>
+
+      <!-- 细分领域定位标签 -->
+      <div id="heroFocusTags" class="mt-6 flex flex-wrap gap-2"></div>
+
+      <!-- 主操作按钮 -->
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="#portfolio" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium hover:opacity-90 transition shadow-sm">
+          查看 Case Study 作品集
+        </a>
+        <a href="#tools" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+          打开在线工具中心
+        </a>
+        <a id="resumeBtn" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          下载 PDF 简历
+        </a>
+        <button id="copyEmailBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span id="copyEmailText">复制邮箱</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Docs-as-Code 工作流 -->
+    <section id="workflow" class="py-16 border-b border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
+      <div class="mb-8">
+        <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Docs-as-Code Pipeline</p>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">我的文档工程工作流</h2>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">像开发软件一样编写、校验、测试和发布文档，确保与研发团队零摩擦协作。</p>
+      </div>
+      <div id="workflowGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 3. AI × Technical Writing 实践专区 -->
+    <section id="ai-practice" class="py-16 border-b border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
+      <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">AI × Documentation</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">AI 赋能与 LLM-Friendly 文档实践</h2>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">既利用 AI 提升文档审校与结构化效率，也编写更利于 RAG 与 AI Agent 检索的高语义文档。</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300 shrink-0">
+          支持 /llms.txt 规范
+        </span>
+      </div>
+      <div id="aiPracticeGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 4. Before / After 改写对比互动板块 -->
+    <section id="rewrite" class="py-16 border-b border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
+      <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Show, Don't Just Tell</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Before / After 文档改写对比</h2>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">直观感受信息降噪、结构重组与面向用户的微文案重构能力。</p>
+        </div>
+        <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-800 p-1 bg-slate-100/80 dark:bg-slate-900 text-xs font-medium self-start">
+          <button id="modeSplit" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white transition">并排对比</button>
+          <button id="modeToggle" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">切换查看</button>
+        </div>
+      </div>
+
+      <!-- 场景切换 Tabs -->
+      <div id="rewriteTabs" class="flex flex-wrap gap-2 mb-5"></div>
+
+      <!-- 改写内容容器 -->
+      <div id="rewriteContainer"></div>
+    </section>
+
+    <!-- 5. GitHub Pages 在线工具中心 (Tools Hub) -->
+    <section id="tools" class="py-16 border-b border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
+      <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">GitHub Pages Web Apps</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">实用工具中心</h2>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">亲手开发并部署在 GitHub Pages 上的免费小工具，支持星标收藏（保存在本地浏览器）。</p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          <input id="toolSearch" type="text" placeholder="搜索工具..." class="w-full pl-9 pr-14 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+          <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none hidden sm:inline-flex gap-1"><span class="kbd">/</span></span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div id="toolFilters" class="flex flex-wrap gap-2"></div>
+        <button id="favOnlyBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+          <span>★</span> 只看收藏 (<span id="favCount">0</span>)
+        </button>
+      </div>
+
+      <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 6. 作品集 (Case Studies) -->
+    <section id="portfolio" class="py-16 border-b border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
+      <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Selected Case Studies</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">文档作品集</h2>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">点击任意卡片查看完整的 Problem → Approach → Impact 案例研究。</p>
+        </div>
+        <div id="portfolioFilters" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="portfolioGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- 7. 按职责分层的技能矩阵 -->
+    <section id="skills" class="py-16 border-b border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
+      <div class="mb-8">
+        <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Skill Matrix</p>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">核心技能与技术栈</h2>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">按文档工程职责分层整理，覆盖写作规范、API 工具链、发布平台与 AI 自动化。</p>
+      </div>
+      <div id="skillsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- 8. 持续学习日志 -->
+    <section id="learning" class="py-16 scroll-mt-20">
+      <div class="mb-8">
+        <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Continuous Learning</p>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">学习与实践日志</h2>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">记录近期在 API 规范、信息架构、前端工具与 AI 文档领域的新探索（日期格式：yyyy-mm-dd）。</p>
+      </div>
+      <div id="learningList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+      <p>© <span id="footerYear">2026</span> <span id="footerName">Alex Chen</span> · Hosted on GitHub Pages</p>
+      <div class="flex items-center gap-5">
+        <a id="footerGithub" href="#" target="_blank" rel="noopener" class="hover:text-slate-900 dark:hover:text-white transition">GitHub</a>
+        <a id="footerLinkedin" href="#" target="_blank" rel="noopener" class="hover:text-slate-900 dark:hover:text-white transition">LinkedIn</a>
+        <a id="footerEmailLink" href="#" class="hover:text-slate-900 dark:hover:text-white transition">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Case Study 详情弹窗 -->
+  <div id="caseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8">
+      <button id="closeModalBtn" aria-label="关闭弹窗" class="absolute top-5 right-5 p-2 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div id="caseModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium shadow-lg opacity-0 translate-y-2 pointer-events-none transition-all duration-200"></div>
+
+  <!-- =========================================================
+       集中配置区：只需修改这里的 JSON 数据即可个性化整站
+       日期统一格式：yyyy-mm-dd
+  ========================================================== -->
+  <script>
+    const PROFILE = {
+      name: "Maggie",
+      status: "Open to Remote / Full-time / Freelance",
+      updatedAt: "2026-12-23",
+      bio: "资深 Technical Writer / 文档工程师。专注于将复杂的 API、SDK 与云原生产品转化为结构清晰、可检索、对开发者与 AI 都友好的文档体系，同时自研 Web 小工具提升文档团队生产力。",
+      email: "maggiec_87@outlook.com",
+      github: "https://github.com/maggiec87",
+      linkedin: "https://linkedin.com/in/your-username",
+      resumeUrl: "https://github.com/your-username/resume/raw/main/Maggie-Resume.pdf",
+      focusTags: [
+        "API & SDK Docs",
+        "Developer Portal",
+        "Docs-as-Code",
+        "SaaS User Guide",
+        "AI / LLM-Friendly Docs",
+        "Docs Tooling"
+      ]
+    };
+
+    const workflowSteps = [
+      { step: "01", title: "Git & PR 协作", desc: "与研发共处同一仓库，参与代码评审与 Docs PR 审核，确保文档与功能同步上线。" },
+      { step: "02", title: "Markdown / MDX", desc: "模块化组件写作、变量复用与单源多端发布（Single Sourcing）。" },
+      { step: "03", title: "OpenAPI / GraphQL", desc: "基于 OpenAPI 3.1 规范编写接口契约，自动渲染交互式 API Reference。" },
+      { step: "04", title: "Vale / Spectral 校验", desc: "通过 CI 自动执行术语一致性、被动语态及 API 规范 Lint 检查。" },
+      { step: "05", title: "AI 辅助审校", desc: "结合定制 Prompt 对草稿进行可读性评分、多语言初翻及边界条件查漏。" },
+      { step: "06", title: "CI/CD 自动部署", desc: "借助 GitHub Actions 自动构建 Docusaurus / VitePress 并发布至 Pages。" }
+    ];
+
+    const aiPracticesData = [
+      {
+        tag: "LLM-Friendly Docs",
+        title: "提供 /llms.txt 与高语义 Markdown",
+        desc: "在文档站点根目录维护标准 llms.txt 索引，并采用扁平清晰的标题层级与显式前置条件，显著提升 Cursor / Copilot 等工具的上下文命中率。"
+      },
+      {
+        tag: "AI Workflow",
+        title: "自动化 API 变更摘要与术语审校",
+        desc: "利用 Git Diff + 结构化 Prompt 自动生成 Release Notes 初稿与 Breaking Changes 检查清单，人工聚焦逻辑核实与开发者引导。"
+      },
+      {
+        tag: "RAG Optimization",
+        title: "面向知识库分片（Chunking）的内容设计",
+        desc: "控制单段语义完整性，减少模糊代词指代（如“如上所述”），让企业内部客服 Bot 与开发者问答助手回答更精准。"
+      }
+    ];
+
+    const rewriteScenarios = [
+      {
+        id: "api-error",
+        label: "API 错误提示",
+        before: {
+          title: "原始版本（晦涩、无下一步指引）",
+          content: "Error 400: Invalid parameter 'webhook_url'. Please note that the request cannot be processed because the URL which was provided by the client side does not meet the required format standards of our system."
+        },
+        after: {
+          title: "重构版本（清晰原因 + 可执行方案）",
+          content: "400 Bad Request — webhook_url 必须为公网可访问的 HTTPS 地址。\n• 示例：https://api.example.com/webhooks/order\n• 排障：不支持 localhost、内网 IP 或 HTTP 协议。"
+        },
+        notes: "字数精简 52%，去掉被动语态与指责性语气，直接给出正确格式示例与常见踩坑点。"
+      },
+      {
+        id: "quickstart",
+        label: "快速上手指南",
+        before: {
+          title: "原始版本（信息堆砌、缺少前置条件）",
+          content: "要开始使用我们的 SDK，你可以去控制台找一个 Key，然后在终端运行 npm install @acme/sdk。记住在初始化的时候把环境变量配好，不然调用接口的时候可能会报错，如果用的是 TypeScript 还需要装对应的类型。"
+        },
+        after: {
+          title: "重构版本（前置条件 + 步骤化）",
+          content: "前置条件：Node.js >= 18、有效的 API Key（获取路径：控制台 → Settings → API Keys）。\n\n1. 安装 SDK（已内置 TS 类型）：\n   npm install @acme/sdk\n2. 设置环境变量：\n   export ACME_API_KEY=\"your_key\"\n3. 验证连接：运行 client.ping()，返回 { ok: true } 即表示成功。"
+        },
+        notes: "明确环境版本门槛，把分散在段落里的动作拆分为编号步骤，并补充了“如何验证成功”的闭环。"
+      },
+      {
+        id: "breaking",
+        label: "破坏性变更公告",
+        before: {
+          title: "原始版本（风险不突出）",
+          content: "在 v3.0 版本中我们对认证逻辑进行了一些优化和调整，旧版本的 token 参数以后将不再支持，请大家尽快升级到新的 header 方式以免影响线上业务的正常运行。"
+        },
+        after: {
+          title: "重构版本（影响范围 + 截止时间 + 迁移代码）",
+          content: "[Breaking Change] v3.0 移除 query 参数 ?token= 认证\n• 截止日期：2027-03-31（逾期请求将返回 401）\n• 迁移方式：改用请求头 Authorization: Bearer <API_KEY>\n• 影响范围：仅影响仍在使用 v2 REST API 的集成方。"
+        },
+        notes: "用结构化字段在 3 秒内回答开发者最关心的 3 个问题：什么变了？什么时候失效？我该怎么改？"
+      }
+    ];
+
+    const toolsData = [
+      {
+        id: "md-formatter",
+        name: "Markdown 术语与排版检查器",
+        desc: "粘贴草稿即可一键检测中英文空格、标点规范与常见禁用词。",
+        category: "AI / Automation",
+        url: "https://your-username.github.io/md-lint-tool/",
+        updatedAt: "2026-12-20",
+        featured: true
+      },
+      {
+        id: "prompt-builder",
+        name: "TW Prompt 模板生成器",
+        desc: "内置 API 审校、Release Notes 提取、术语翻译等高频提示词模板。",
+        category: "AI / Automation",
+        url: "https://your-username.github.io/tw-prompt-builder/",
+        updatedAt: "2026-12-15",
+        featured: true
+      },
+      {
+        id: "openapi-diff",
+        name: "OpenAPI 参数速览与 Diff",
+        desc: "纯前端解析 YAML/JSON 接口定义，快速对比两个版本的字段增删。",
+        category: "API 工具",
+        url: "https://your-username.github.io/openapi-viewer/",
+        updatedAt: "2026-11-28",
+        featured: false
+      },
+      {
+        id: "llms-txt-gen",
+        name: "llms.txt 在线生成器",
+        desc: "输入文档站点 Sitemap 或链接清单，自动生成符合规范的 llms.txt 文件。",
+        category: "AI / Automation",
+        url: "https://your-username.github.io/llms-txt-gen/",
+        updatedAt: "2026-11-12",
+        featured: false
+      },
+      {
+        id: "slug-generator",
+        name: "URL Slug & 锚点规范工具",
+        desc: "批量将中文/混合文档标题转换为符合 SEO 与 VitePress 规范的锚点 ID。",
+        category: "写作效率",
+        url: "https://your-username.github.io/slug-tool/",
+        updatedAt: "2026-10-05",
+        featured: false
+      },
+      {
+        id: "regex-playground",
+        name: "文档正则批量替换器",
+        desc: "针对 Markdown 图片路径、Frontmatter 与表格格式的常用正则预设。",
+        category: "写作效率",
+        url: "https://your-username.github.io/docs-regex/",
+        updatedAt: "2026-09-18",
+        featured: false
+      }
+    ];
+
+    const portfolioData = [
+      {
+        id: "payment-api-docs",
+        title: "支付网关 OpenAPI v3 开发者门户重构",
+        category: "API Docs",
+        date: "2026-10-12",
+        role: "Lead Technical Writer",
+        tags: ["OpenAPI 3.1", "Docusaurus", "Postman"],
+        summary: "将分散在 Confluence 与 PDF 中的 60+ 接口迁移至统一交互式开发者门户。",
+        link: "https://your-username.github.io/demo-api-docs/",
+        problem: "原接口文档分散在 3 个平台，参数说明与后端代码严重脱节，新客户平均接入耗时 2 周，且每周产生大量关于签名与回调格式的基础工单。",
+        approach: "推动研发建立 OpenAPI Single Source of Truth，使用 Docusaurus + Redocly 重构信息架构（按业务场景而非接口字母序分类），并补充可一键运行的 curl/Node/Python 示例与 Webhook 验签排障清单。",
+        impact: "开发者首次跑通沙盒支付的平均时间从 2 天缩短至 35 分钟，与接口参数相关的客服工单量下降约 38%。"
+      },
+      {
+        id: "saas-ia-redesign",
+        title: "B2B SaaS 帮助中心信息架构重组",
+        category: "User Guide",
+        date: "2026-08-24",
+        role: "Senior Technical Writer",
+        tags: ["IA 重构", "VitePress", "Vale"],
+        summary: "重构 240+ 篇面向非技术管理员的操作指南，引入场景化 Onboarding 路径。",
+        link: "https://your-username.github.io/demo-user-guide/",
+        problem: "随着功能迭代，文档目录膨胀到 6 层嵌套，搜索关键词命中率低，销售与客户成功团队反馈客户找不到权限配置指南。",
+        approach: "分析站内搜索日志与工单高频词，基于用户旅程（配置 → 使用 → 排障 → 计费）重写导航树，并引入 Vale 规则集统一中英文术语与界面按钮命名。",
+        impact: "文档站内搜索无结果率降低 42%，新员工与客户管理员自助解决率显著提升。"
+      },
+      {
+        id: "docs-ci-pipeline",
+        title: "企业级 Docs-as-Code 自动化质检流水线",
+        category: "Docs Tooling",
+        date: "2026-06-10",
+        role: "Docs Engineer",
+        tags: ["GitHub Actions", "Vale", "Markdownlint"],
+        summary: "搭建从 PR 提交到预览环境生成的全自动文档校验与部署流水线。",
+        link: "https://github.com/your-username/docs-ci-starter",
+        problem: "团队人工审校耗时长，经常上线后才发现死链、图片缺失、术语不统一或格式错乱。",
+        approach: "基于 GitHub Actions 集成 Markdownlint、Lychee（死链检测）与定制 Vale 词库，配置 PR 自动生成 Netlify/Pages 预览链接。",
+        impact: "人工审校耗时减少约 50%，主分支文档发布实现零死链与术语零冲突。"
+      },
+      {
+        id: "ai-rag-docs",
+        title: "面向 RAG 知识库的文档结构化改造",
+        category: "AI Docs",
+        date: "2026-04-02",
+        role: "Technical Writer",
+        tags: ["llms.txt", "RAG", "Prompting"],
+        summary: "针对智能客服与开发者 AI 助手重构高频 FAQ 与排障手册语义结构。",
+        link: "https://your-username.github.io/demo-llms-docs/",
+        problem: "旧文档中大量使用“详见上方表格”、“如前所述”等弱上下文表达，导致 AI 助手分片检索时频繁产生幻觉或答非所问。",
+        approach: "制定面向 LLM 的写作规范（段落自包含、显式主语与前置条件、标准化错误码表格），并为站点生成标准 llms.txt。",
+        impact: "内部评测集上 RAG 问答准确率从 68% 提升至 89%。"
+      }
+    ];
+
+    const skillsData = [
+      {
+        group: "写作与标准",
+        desc: "结构化表达、信息降噪与规范化治理",
+        items: ["Google Developer Docs Style Guide", "信息架构 (IA)", "DITA / 模块化写作", "Microcopy & UX Writing", "中英双语技术翻译", "Release Notes"]
+      },
+      {
+        group: "API 与代码",
+        desc: "与研发团队无缝协作的工程底座",
+        items: ["OpenAPI 3.1 (Swagger)", "GraphQL / REST", "Git / GitHub PR", "HTML / CSS / JavaScript", "Postman / curl", "Python 基础脚本"]
+      },
+      {
+        group: "文档平台与工具链",
+        desc: "Docs-as-Code 发布、校验与可视化",
+        items: ["Docusaurus / VitePress", "GitHub Pages & Actions", "Markdown / MDX / AsciiDoc", "Vale / Markdownlint", "Spectral", "Figma / Mermaid"]
+      },
+      {
+        group: "AI 与自动化",
+        desc: "下一代智能文档工作流",
+        items: ["Prompt Engineering", "llms.txt 规范", "RAG 语义优化", "AI 辅助审校流水线", "自研前端提效工具"]
+      }
+    ];
+
+    const learningData = [
+      { date: "2026-12-18", topic: "AI 文档", title: "实验将 llms-full.txt 与自动化 GitHub Action 结合，每次 PR 合并自动同步索引。" },
+      { date: "2026-11-05", topic: "API 规范", title: "深入学习 OpenAPI 3.1 与 JSON Schema 2020-12 的兼容性差异及 Spectral 自定义规则。" },
+      { date: "2026-09-22", topic: "前端工程", title: "优化自研工具中心的无障碍访问（A11y）与键盘快捷键体验。" },
+      { date: "2026-07-14", topic: "信息架构", title: "复盘 Diátaxis 文档框架（Tutorials / How-to / Reference / Explanation）在中大型 SaaS 站点的落地边界。" }
+    ];
+
+    // =========================================================
+    // 渲染与交互逻辑
+    // =========================================================
+    const $ = (sel) => document.querySelector(sel);
+    const showToast = (msg) => {
+      const t = $("#toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0", "translate-y-2", "pointer-events-none");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add("opacity-0", "translate-y-2", "pointer-events-none");
+      }, 2200);
+    };
+
+    // 主题切换
+    const savedTheme = localStorage.getItem("tw_theme");
+    if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    }
+    $("#themeToggle").addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("tw_theme", isDark ? "dark" : "light");
+    });
+
+    // 移动端菜单
+    $("#mobileMenuBtn").addEventListener("click", () => {
+      $("#mobileMenu").classList.toggle("hidden");
+    });
+    document.querySelectorAll("#mobileMenu a").forEach(a => {
+      a.addEventListener("click", () => $("#mobileMenu").classList.add("hidden"));
+    });
+
+    // 填充个人信息
+    $("#navBrandName").textContent = PROFILE.name;
+    $("#heroStatus").textContent = PROFILE.status;
+    $("#heroUpdated").textContent = PROFILE.updatedAt;
+    $("#heroBio").textContent = PROFILE.bio;
+    $("#resumeBtn").href = PROFILE.resumeUrl;
+    $("#footerName").textContent = PROFILE.name;
+    $("#footerGithub").href = PROFILE.github;
+    $("#footerLinkedin").href = PROFILE.linkedin;
+    $("#footerEmailLink").href = `mailto:${PROFILE.email}`;
+    $("#heroFocusTags").innerHTML = PROFILE.focusTags.map(tag => `
+      <span class="px-3 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-sm">${tag}</span>
+    `).join("");
+
+    $("#copyEmailBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(PROFILE.email);
+        showToast(`已复制邮箱：${PROFILE.email}`);
+        $("#copyEmailText").textContent = "已复制!";
+        setTimeout(() => ($("#copyEmailText").textContent = "复制邮箱"), 2000);
+      } catch {
+        showToast(`邮箱：${PROFILE.email}`);
+      }
+    });
+
+    // 渲染 Docs-as-Code 工作流
+    $("#workflowGrid").innerHTML = workflowSteps.map(w => `
+      <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 hover:border-brand-500/40 transition">
+        <span class="text-xs font-mono font-semibold text-brand-600 dark:text-indigo-400">STEP ${w.step}</span>
+        <h3 class="mt-2 font-semibold text-slate-900 dark:text-white">${w.title}</h3>
+        <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${w.desc}</p>
+      </div>
+    `).join("");
+
+    // 渲染 AI 实践
+    $("#aiPracticeGrid").innerHTML = aiPracticesData.map(item => `
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-900/50 border border-slate-200/80 dark:border-slate-800/80">
+        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/20">${item.tag}</span>
+        <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">${item.title}</h3>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${item.desc}</p>
+      </div>
+    `).join("");
+
+    // 渲染 Before / After 改写对比
+    let activeScenarioId = rewriteScenarios[0].id;
+    let rewriteMode = "split"; // 'split' | 'toggle'
+    let toggleSide = "after";  // 'before' | 'after'
+
+    function renderRewrite() {
+      const scenario = rewriteScenarios.find(s => s.id === activeScenarioId);
+      $("#rewriteTabs").innerHTML = rewriteScenarios.map(s => `
+        <button data-id="${s.id}" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+          s.id === activeScenarioId
+            ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white"
+            : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+        }">${s.label}</button>
+      `).join("");
+
+      $("#rewriteTabs").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeScenarioId = btn.dataset.id;
+          renderRewrite();
+        });
+      });
+
+      const beforeCard = `
+        <div class="p-5 rounded-2xl border border-rose-200/80 dark:border-rose-500/20 bg-rose-50/40 dark:bg-rose-500/5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-rose-700 dark:text-rose-300">BEFORE · ${scenario.before.title}</span>
+          </div>
+          <pre class="text-sm font-mono whitespace-pre-wrap text-slate-700 dark:text-slate-300 leading-relaxed">${scenario.before.content}</pre>
+        </div>
+      `;
+      const afterCard = `
+        <div class="p-5 rounded-2xl border border-emerald-200/80 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-500/5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">AFTER · ${scenario.after.title}</span>
+          </div>
+          <pre class="text-sm font-mono whitespace-pre-wrap text-slate-800 dark:text-slate-100 leading-relaxed">${scenario.after.content}</pre>
+        </div>
+      `;
+
+      if (rewriteMode === "split") {
+        $("#rewriteContainer").innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${beforeCard}${afterCard}</div>
+          <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">💡 改写思路：${scenario.notes}</p>
+        `;
+      } else {
+        $("#rewriteContainer").innerHTML = `
+          <div class="mb-3 flex gap-2">
+            <button id="showBeforeBtn" class="px-3 py-1 rounded-lg text-xs font-medium border ${toggleSide === 'before' ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">查看 Before</button>
+            <button id="showAfterBtn" class="px-3 py-1 rounded-lg text-xs font-medium border ${toggleSide === 'after' ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">查看 After</button>
+          </div>
+          ${toggleSide === "before" ? beforeCard : afterCard}
+          <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">💡 改写思路：${scenario.notes}</p>
+        `;
+        $("#showBeforeBtn").addEventListener("click", () => { toggleSide = "before"; renderRewrite(); });
+        $("#showAfterBtn").addEventListener("click", () => { toggleSide = "after"; renderRewrite(); });
+      }
+    }
+
+    $("#modeSplit").addEventListener("click", () => {
+      rewriteMode = "split";
+      $("#modeSplit").className = "px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white transition";
+      $("#modeToggle").className = "px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+      renderRewrite();
+    });
+    $("#modeToggle").addEventListener("click", () => {
+      rewriteMode = "toggle";
+      $("#modeToggle").className = "px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white transition";
+      $("#modeSplit").className = "px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+      renderRewrite();
+    });
+    renderRewrite();
+
+    // 渲染 Tools Hub（支持搜索、分类、收藏持久化）
+    let favTools = new Set(JSON.parse(localStorage.getItem("tw_fav_tools") || "[]"));
+    let activeToolCat = "全部";
+    let showFavOnly = false;
+    const toolCats = ["全部", ...new Set(toolsData.map(t => t.category))];
+
+    function renderTools() {
+      $("#favCount").textContent = favTools.size;
+      $("#toolFilters").innerHTML = toolCats.map(cat => `
+        <button data-cat="${cat}" class="px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+          cat === activeToolCat
+            ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white"
+            : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+        }">${cat}</button>
+      `).join("");
+
+      $("#toolFilters").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => { activeToolCat = btn.dataset.cat; renderTools(); });
+      });
+
+      const q = $("#toolSearch").value.trim().toLowerCase();
+      const filtered = toolsData
+        .filter(t => activeToolCat === "全部" || t.category === activeToolCat)
+        .filter(t => !showFavOnly || favTools.has(t.id))
+        .filter(t => !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
+        .sort((a, b) => (favTools.has(b.id) ? 1 : 0) - (favTools.has(a.id) ? 1 : 0));
+
+      if (!filtered.length) {
+        $("#toolsGrid").innerHTML = `<div class="col-span-full py-12 text-center text-sm text-slate-500 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl">没有找到匹配的工具</div>`;
+        return;
+      }
+
+      $("#toolsGrid").innerHTML = filtered.map(t => {
+        const isFav = favTools.has(t.id);
+        return `
+          <div class="group flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-brand-500/50 transition shadow-sm hover:shadow">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-medium ${t.category === 'AI / Automation' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${t.category}</span>
+                <button data-fav="${t.id}" title="${isFav ? '取消收藏' : '收藏置顶'}" class="text-base leading-none transition ${isFav ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">★</button>
+              </div>
+              <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-indigo-400 transition">${t.name}</h3>
+              <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${t.desc}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+              <span class="font-mono text-slate-400">${t.updatedAt}</span>
+              <a href="${t.url}" target="_blank" rel="noopener" class="font-medium text-brand-600 dark:text-indigo-400 hover:underline">打开工具 →</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      $("#toolsGrid").querySelectorAll("button[data-fav]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.fav;
+          if (favTools.has(id)) favTools.delete(id); else favTools.add(id);
+          localStorage.setItem("tw_fav_tools", JSON.stringify([...favTools]));
+          renderTools();
+        });
+      });
+    }
+
+    $("#toolSearch").addEventListener("input", renderTools);
+    $("#favOnlyBtn").addEventListener("click", () => {
+      showFavOnly = !showFavOnly;
+      $("#favOnlyBtn").classList.toggle("border-amber-400", showFavOnly);
+      $("#favOnlyBtn").classList.toggle("text-amber-600", showFavOnly);
+      renderTools();
+    });
+    window.addEventListener("keydown", (e) => {
+      if ((e.key === "/" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) && document.activeElement.tagName !== "INPUT") {
+        e.preventDefault();
+        $("#toolSearch").focus();
+      }
+      if (e.key === "Escape") closeModal();
+    });
+    renderTools();
+
+    // 渲染 Portfolio (Case Studies) & Modal
+    let activePortCat = "全部";
+    const portCats = ["全部", ...new Set(portfolioData.map(p => p.category))];
+
+    function renderPortfolio() {
+      $("#portfolioFilters").innerHTML = portCats.map(cat => `
+        <button data-pcat="${cat}" class="px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+          cat === activePortCat
+            ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white"
+            : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+        }">${cat}</button>
+      `).join("");
+
+      $("#portfolioFilters").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => { activePortCat = btn.dataset.pcat; renderPortfolio(); });
+      });
+
+      const list = portfolioData.filter(p => activePortCat === "全部" || p.category === activePortCat);
+      $("#portfolioGrid").innerHTML = list.map(p => `
+        <article data-pid="${p.id}" class="cursor-pointer group flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-brand-500/50 transition shadow-sm hover:shadow">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs mb-3">
+              <span class="px-2.5 py-0.5 rounded-md font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${p.category}</span>
+              <span class="font-mono text-slate-400">${p.date}</span>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-indigo-400 transition">${p.title}</h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${p.summary}</p>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              ${p.tags.map(t => `<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60">${t}</span>`).join("")}
+            </div>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-medium">
+            <span class="text-slate-500 dark:text-slate-400">${p.role}</span>
+            <span class="text-brand-600 dark:text-indigo-400">查看 Case Study →</span>
+          </div>
+        </article>
+      `).join("");
+
+      $("#portfolioGrid").querySelectorAll("article").forEach(card => {
+        card.addEventListener("click", () => openCaseModal(card.dataset.pid));
+      });
+    }
+
+    function openCaseModal(id) {
+      const p = portfolioData.find(x => x.id === id);
+      if (!p) return;
+      $("#caseModalContent").innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 text-xs mb-3">
+          <span class="px-2.5 py-0.5 rounded-md font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">${p.category}</span>
+          <span class="font-mono text-slate-400">${p.date}</span>
+          <span class="text-slate-400">·</span>
+          <span class="text-slate-500 dark:text-slate-400">${p.role}</span>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-900 dark:text-white pr-8">${p.title}</h3>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          ${p.tags.map(t => `<span class="text-xs font-mono px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${t}</span>`).join("")}
+        </div>
+
+        <div class="mt-6 space-y-4">
+          <div class="p-4 rounded-xl bg-rose-50/50 dark:bg-rose-500/5 border border-rose-200/70 dark:border-rose-500/20">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 mb-1.5">1. 背景与痛点 (Problem)</h4>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${p.problem}</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">2. 我的方案 (Approach)</h4>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${p.approach}</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-500/5 border border-emerald-200/70 dark:border-emerald-500/20">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-1.5">3. 可量化成果 (Impact)</h4>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${p.impact}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-3">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">关闭</button>
+          <a href="${p.link}" target="_blank" rel="noopener" class="px-5 py-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium hover:opacity-90 transition">访问在线成果 →</a>
+        </div>
+      `;
+      $("#caseModal").classList.remove("hidden");
+      $("#caseModal").classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      $("#caseModal").classList.add("hidden");
+      $("#caseModal").classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+    $("#closeModalBtn").addEventListener("click", closeModal);
+    $("#caseModal").addEventListener("click", (e) => { if (e.target === $("#caseModal")) closeModal(); });
+    renderPortfolio();
+
+    // 渲染分层技能矩阵
+    $("#skillsGrid").innerHTML = skillsData.map(s => `
+      <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
+        <h3 class="font-semibold text-slate-900 dark:text-white">${s.group}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">${s.desc}</p>
+        <div class="flex flex-wrap gap-2">
+          ${s.items.map(i => `<span class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">${i}</span>`).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    // 渲染学习日志
+    $("#learningList").innerHTML = learningData.map(l => `
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
+        <span class="font-mono text-xs text-slate-400 shrink-0">${l.date}</span>
+        <span class="inline-block w-fit px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">${l.topic}</span>
+        <p class="text-sm text-slate-700 dark:text-slate-300">${l.title}</p>
+      </div>
+    `).join("");
+  </script>
+</body>
+</html>
