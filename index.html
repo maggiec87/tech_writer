@@ -353,60 +353,12 @@
     ];
 
     const toolsData = [
-      {
-        id: "md-formatter",
-        name: "Markdown 术语与排版检查器",
-        desc: "粘贴草稿即可一键检测中英文空格、标点规范与常见禁用词。",
-        category: "AI / Automation",
-        url: "https://maggiec87.github.io/tech_writer/tools/md-lint.html",
-        updatedAt: "2026-12-20",
-        featured: true
-      },
-      {
-        id: "prompt-builder",
-        name: "TW Prompt 模板生成器",
-        desc: "内置 API 审校、Release Notes 提取、术语翻译等高频提示词模板。",
-        category: "AI / Automation",
-        url: "https://your-username.github.io/tw-prompt-builder/",
-        updatedAt: "2026-12-15",
-        featured: true
-      },
-      {
-        id: "openapi-diff",
-        name: "OpenAPI 参数速览与 Diff",
-        desc: "纯前端解析 YAML/JSON 接口定义，快速对比两个版本的字段增删。",
-        category: "API 工具",
-        url: "https://your-username.github.io/openapi-viewer/",
-        updatedAt: "2026-11-28",
-        featured: false
-      },
-      {
-        id: "llms-txt-gen",
-        name: "llms.txt 在线生成器",
-        desc: "输入文档站点 Sitemap 或链接清单，自动生成符合规范的 llms.txt 文件。",
-        category: "AI / Automation",
-        url: "https://maggiec87.github.io/tech_writer/tools/llms-txt-gen.html",
-        updatedAt: "2026-11-12",
-        featured: false
-      },
-      {
-        id: "slug-generator",
-        name: "URL Slug & 锚点规范工具",
-        desc: "批量将中文/混合文档标题转换为符合 SEO 与 VitePress 规范的锚点 ID。",
-        category: "写作效率",
-        url: "https://your-username.github.io/slug-tool/",
-        updatedAt: "2026-10-05",
-        featured: false
-      },
-      {
-        id: "regex-playground",
-        name: "文档正则批量替换器",
-        desc: "针对 Markdown 图片路径、Frontmatter 与表格格式的常用正则预设。",
-        category: "写作效率",
-        url: "https://your-username.github.io/docs-regex/",
-        updatedAt: "2026-09-18",
-        featured: false
-      }
+      { id: "md-formatter", name: "Markdown 术语与排版检查器", desc: "检查中英文混排空格、标点统一与禁用词，适合 PR 前自检。", category: "AI / Automation", url: "./tools/md-lint.html", updatedAt: "2026-12-23" },
+      { id: "prompt-builder", name: "TW Prompt 模板生成器", desc: "按审校、摘要、术语对照填充提示词，减少每次手写漏项。", category: "AI / Automation", url: "./tools/prompt-builder.html", updatedAt: "2026-12-23" },
+      { id: "openapi-diff", name: "OpenAPI 参数速览与 Diff", desc: "纯前端对比两版接口字段增删，辅助评审 Breaking Changes。", category: "API 工具", url: "./tools/openapi-diff.html", updatedAt: "2026-12-23" },
+      { id: "llms-txt-gen", name: "llms.txt 在线生成器", desc: "将文档目录整理为符合规范的 llms.txt 文本并一键下载。", category: "AI / Automation", url: "./tools/llms-txt-gen.html", updatedAt: "2026-12-23" },
+      { id: "slug-generator", name: "URL Slug & 锚点规范工具", desc: "生成小写短横线锚点并处理重名后缀，适配静态站点路由。", category: "写作效率", url: "./tools/slug-gen.html", updatedAt: "2026-12-23" },
+      { id: "regex-playground", name: "文档正则批量替换器", desc: "沉淀 Frontmatter 补全、图片路径迁移与表格对齐预设。", category: "写作效率", url: "./tools/regex-docs.html", updatedAt: "2026-12-23" }
     ];
 
     const portfolioData = [

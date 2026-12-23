@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Slug & 锚点规范工具</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur sticky top-0">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center gap-3">
+      <a href="../index.html#tools" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800">← 返回主页</a>
+      <h1 class="font-semibold text-sm sm:text-base">URL Slug & 锚点规范工具</h1>
+    </div>
+  </header>
+  <main class="max-w-4xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+    <textarea id="src" rows="12" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono text-xs">Quick Start
+API Auth
+API Auth
+Webhook 签名校验 (v2)</textarea>
+    <pre id="dst" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono text-xs whitespace-pre-wrap"></pre>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-400 flex items-center justify-between border-t border-slate-200/70 dark:border-slate-800/70">
+  <span>Tech Writer Tools · GitHub Pages</span>
+  <span>Updated: <time class="tool-updated font-mono">2026-12-23</time></span>
+  </footer>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    if (localStorage.getItem("tw_theme") === "dark") document.documentElement.classList.add("dark");
+    const run = () => {
+      const seen = new Map();
+      const lines = $("#src").value.split("\n").map(raw => {
+        const t = raw.trim();
+        if (!t) return "";
+        let slug = t.toLowerCase().replace(/[^\w\u4e00-\u9fa5\s-]/g, "").trim().replace(/[\s_]+/g, "-");
+        const count = seen.get(slug) || 0;
+        seen.set(slug, count + 1);
+        return count ? `#${slug}-${count}` : `#${slug}`;
+      });
+      $("#dst").textContent = lines.join("\n");
+    };
+    $("#src").addEventListener("input", run);
+    run();
+  </script>
+</body>
+</html>

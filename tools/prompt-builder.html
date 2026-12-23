@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TW Prompt 模板生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur sticky top-0">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../index.html#tools" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800">← 返回主页</a>
+        <h1 class="font-semibold text-sm sm:text-base">TW Prompt 模板生成器</h1>
+      </div>
+      <button id="themeBtn" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800">明暗切换</button>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-sm">
+      <div>
+        <label class="block text-xs text-slate-500 mb-1">任务类型</label>
+        <select id="scene" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+          <option value="review">API 文档审校与歧义排查</option>
+          <option value="release">Release Notes 与 Breaking Changes 提取</option>
+          <option value="glossary">中英术语一致性对照</option>
+        </select>
+      </div>
+      <div><label class="block text-xs text-slate-500 mb-1">产品 / 模块名</label><input id="product" value="Webhook Gateway" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950" /></div>
+      <div><label class="block text-xs text-slate-500 mb-1">目标读者</label><input id="audience" value="后端集成工程师" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950" /></div>
+      <div><label class="block text-xs text-slate-500 mb-1">硬性约束</label><textarea id="constraints" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">不编造参数名；标注缺失的前置条件；输出改写建议与理由。</textarea></div>
+    </div>
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <span class="text-xs font-mono">生成结果</span>
+        <button id="copyBtn" class="text-xs px-3 py-1 rounded-lg bg-indigo-600 text-white">复制</button>
+      </div>
+      <pre id="out" class="p-4 text-xs font-mono whitespace-pre-wrap leading-relaxed flex-1"></pre>
+    </div>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-400 flex items-center justify-between border-t border-slate-200/70 dark:border-slate-800/70">
+  <span>Tech Writer Tools · GitHub Pages</span>
+  <span>Updated: <time class="tool-updated font-mono">2026-12-23</time></span>
+  </footer>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    if (localStorage.getItem("tw_theme") === "dark") document.documentElement.classList.add("dark");
+    $("#themeBtn").onclick = () => localStorage.setItem("tw_theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+    const templates = {
+      review: (p, a, c) => `你是资深 Technical Writer。请审校「${p}」文档草稿（读者：${a}）。\n检查项：\n1. 术语与字段名是否前后一致\n2. 必填/可选、默认值、错误码是否完整\n3. 隐藏假设与步骤跳跃\n约束：${c}\n\n[粘贴草稿]`,
+      release: (p, a, c) => `请基于以下变更记录为「${p}」整理 Release Notes（读者：${a}）。\n按 New / Improved / Breaking Changes 分组，破坏性变更需写明迁移动作。\n约束：${c}\n\n[粘贴 Git Diff 或 PR 摘要]`,
+      glossary: (p, a, c) => `请抽取「${p}」文档中的核心名词（读者：${a}），输出 Markdown 表格：术语 | 英文标准写法 | 中文译法 | 禁用别名。\n约束：${c}\n\n[粘贴文本]`
+    };
+    const render = () => { $("#out").textContent = templates[$("#scene").value]($("#product").value.trim(), $("#audience").value.trim(), $("#constraints").value.trim()); };
+    ["#scene","#product","#audience","#constraints"].forEach(id => $(id).addEventListener("input", render));
+    $("#copyBtn").onclick = async () => { await navigator.clipboard.writeText($("#out").textContent); $("#copyBtn").textContent = "已复制"; setTimeout(() => $("#copyBtn").textContent = "复制", 1400); };
+    render();
+  </script>
+</body>
+</html>

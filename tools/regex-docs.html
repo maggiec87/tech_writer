@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文档正则批量替换器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur sticky top-0">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../index.html#tools" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800">← 返回主页</a>
+        <h1 class="font-semibold text-sm sm:text-base">文档正则批量替换器</h1>
+      </div>
+      <div class="flex gap-2 text-xs">
+        <button data-preset="img" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800">图片路径预设</button>
+        <button data-preset="draft" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800">移除 draft 行</button>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+      <input id="pattern" value="!\[([^\]]*)\]\(\./assets/" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" placeholder="正则模式" />
+      <input id="replacement" value="![$1](https://cdn.example.com/docs/" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" placeholder="替换为" />
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <textarea id="input" rows="10" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono text-xs">![架构图](./assets/arch.png)
+draft: true</textarea>
+      <pre id="output" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono text-xs whitespace-pre-wrap"></pre>
+    </div>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-400 flex items-center justify-between border-t border-slate-200/70 dark:border-slate-800/70">
+  <span>Tech Writer Tools · GitHub Pages</span>
+  <span>Updated: <time class="tool-updated font-mono">2026-12-23</time></span>
+  </footer>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    if (localStorage.getItem("tw_theme") === "dark") document.documentElement.classList.add("dark");
+    const run = () => {
+      try {
+        const re = new RegExp($("#pattern").value, "gm");
+        $("#output").textContent = $("#input").value.replace(re, $("#replacement").value);
+      } catch (e) { $("#output").textContent = "正则错误：" + e.message; }
+    };
+    document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
+      if (b.dataset.preset === "img") { $("#pattern").value = "!\\[([^\\]]*)\\]\\(\\.\\/assets\\/"; $("#replacement").value = "![$1](https://cdn.example.com/docs/"; }
+      else { $("#pattern").value = "^draft:\\s*true\\s*\\n?"; $("#replacement").value = ""; }
+      run();
+    });
+    ["#pattern","#replacement","#input"].forEach(id => $(id).addEventListener("input", run));
+    run();
+  </script>
+</body>
+</html>

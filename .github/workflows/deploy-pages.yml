@@ -3,6 +3,9 @@ name: Deploy Pages
 on:
   push:
     branches: ["main"]
+  schedule:
+    # 每天 UTC 17:00 运行，对应 UTC+8 次日 01:00
+    - cron: "0 17 * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,7 +18,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Markdown syntax
+        uses: DavidAnson/markdownlint-cli2-action@v17
+        with:
+          globs: |
+            **/*.md
+            !node_modules/**
+
+      - name: Check links (lychee)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --accept 200,206,429 --exclude-loopback "**/*.md"
+          fail: false
+
   deploy:
+    needs: quality-check
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -23,6 +46,60 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Sync dates (yyyy-mm-dd) in index.html and tools/*.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            const parts = new Intl.DateTimeFormat("en-CA", {
+              timeZone: "Asia/Singapore",
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit"
+            }).formatToParts(new Date());
+            const get = (t) => parts.find((p) => p.type === t).value;
+            const today = `${get("year")}-${get("month")}-${get("day")}`;
+
+            // 1. 同步 index.html 中所有 updatedAt
+            const indexPath = "index.html";
+            const indexSrc = fs.readFileSync(indexPath, "utf8");
+            const indexPattern = /(updatedAt\s*:\s*")(\d{4}-\d{2}-\d{2})(")/g;
+            let indexCount = 0;
+            const indexNext = indexSrc.replace(indexPattern, (_, pre, _old, suf) => {
+              indexCount += 1;
+              return `${pre}${today}${suf}`;
+            });
+            if (indexCount === 0) {
+              throw new Error("index.html 中未匹配到任何 updatedAt");
+            }
+            fs.writeFileSync(indexPath, indexNext, "utf8");
+            console.log(`index.html: updated ${indexCount} updatedAt -> ${today}`);
+
+            // 2. 同步 tools/*.html 中 footer 日期占位
+            const toolsDir = "tools";
+            if (fs.existsSync(toolsDir)) {
+              const files = fs.readdirSync(toolsDir).filter((f) => f.endsWith(".html"));
+              const toolPattern = /(<[^>]*class="[^"]*\btool-updated\b[^"]*"[^>]*>)(\d{4}-\d{2}-\d{2})(<\/[^>]+>)/g;
+
+              for (const file of files) {
+                const filePath = path.join(toolsDir, file);
+                const src = fs.readFileSync(filePath, "utf8");
+                let count = 0;
+                const next = src.replace(toolPattern, (_, openTag, _old, closeTag) => {
+                  count += 1;
+                  return `${openTag}${today}${closeTag}`;
+                });
+                if (count > 0) {
+                  fs.writeFileSync(filePath, next, "utf8");
+                  console.log(`${filePath}: updated ${count} footer date -> ${today}`);
+                } else {
+                  console.log(`${filePath}: no .tool-updated placeholder found, skipped`);
+                }
+              }
+            }
+          '
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
