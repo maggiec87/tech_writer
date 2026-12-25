@@ -5,6 +5,7 @@
 ## Core Pages
 - [主页与作品集](https://maggiec87.github.io/tech_writer/): 展示 Technical Writer 职业定位、Case Study 案例研究、Before/After 改写对比与分层技能矩阵。
 - [Docs-as-Code 6 步工作流示例](https://maggiec87.github.io/tech_writer/tools/workflow-demo.html): 包含 PR 模板、Markdown 结构化示例、OpenAPI 3.1 契约、markdownlint 与 GitHub Actions 部署配置。
+- [技术文档工具链实战博客](https://maggiec87.github.io/tech_writer/blog/docs-toolchain.html): 从 VS Code 写作、Vale 与 markdownlint 质量检查，到 Lychee 链接校验、人工事实核验和 GitHub Actions 发布的完整实践流程。
 
 ## Online Tools
 - [Markdown 术语与排版检查器](https://maggiec87.github.io/tech_writer/tools/md-lint.html): 检测中英文混排空格、常见标点误用与自定义术语词表，支持一键修复。
