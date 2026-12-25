@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diátaxis 四象限拆分示例 | Tech Writer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../index.html#rewrite" class="shrink-0 text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+          ← 返回改写对比
+        </a>
+        <h1 class="font-semibold text-sm sm:text-base truncate">Diátaxis 四象限拆分示例</h1>
+      </div>
+      <button id="themeBtn" type="button" class="shrink-0 text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+        明暗切换
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- 原始草稿 -->
+    <section class="p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-mono font-semibold text-rose-700 dark:text-rose-300">BEFORE · 混杂在一起的原始草稿</span>
+        <span class="text-xs text-rose-600/80 dark:text-rose-300/80">问题：新手、集成方与架构师需求混为一谈</span>
+      </div>
+      <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        NotifyHub 是一个支持邮件、短信和 Webhook 的消息推送平台，底层采用异步消息队列保证高可用（之所以不用同步调用，是为了防止下游超时拖垮主业务）。要开始使用，先去控制台申请 API Key。然后运行 <code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900 font-mono text-xs">npm i @notifyhub/sdk</code>。如果你要配置 Webhook 回调，需要在 <code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900 font-mono text-xs">POST /v1/webhooks</code> 接口里传入 <code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900 font-mono text-xs">url</code>（必须是 HTTPS）和 <code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900 font-mono text-xs">events</code> 数组（可选值：<code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900 font-mono text-xs">message.sent</code>、<code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900 font-mono text-xs">message.failed</code>）。注意：限流阈值是 100 次/秒，超过会返回 429 错误。
+      </p>
+    </section>
+
+    <!-- 四象限切换与预览 -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-sm">
+      <div id="tabs" class="flex flex-wrap gap-2 p-4 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/70"></div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="docTitle" class="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white"></h2>
+              <span id="docQuadBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/20"></span>
+            </div>
+            <p id="docMeta" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1.5"></p>
+          </div>
+          <button id="copyBtn" type="button" class="shrink-0 text-xs px-3.5 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition">
+            复制 Markdown
+          </button>
+        </div>
+
+        <div id="docRule" class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></div>
+
+        <pre id="docCode" class="p-4 sm:p-5 rounded-xl bg-slate-950 text-slate-100 text-xs sm:text-[13px] font-mono leading-relaxed overflow-x-auto whitespace-pre-wrap border border-slate-800"></pre>
+      </div>
+    </section>
+
+    <!-- 象限速查矩阵 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
+        <div class="font-mono font-semibold text-brand-600 dark:text-indigo-400">Tutorials</div>
+        <p class="mt-1 text-slate-600 dark:text-slate-400">学习导向 · 实操。只留一条最短成功路径，不发散。</p>
+      </div>
+      <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
+        <div class="font-mono font-semibold text-brand-600 dark:text-indigo-400">How-to Guides</div>
+        <p class="mt-1 text-slate-600 dark:text-slate-400">工作导向 · 实操。围绕具体目标给步骤与排障。</p>
+      </div>
+      <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
+        <div class="font-mono font-semibold text-brand-600 dark:text-indigo-400">Reference</div>
+        <p class="mt-1 text-slate-600 dark:text-slate-400">工作导向 · 理论/事实。参数、字段、状态码字典。</p>
+      </div>
+      <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
+        <div class="font-mono font-semibold text-brand-600 dark:text-indigo-400">Explanation</div>
+        <p class="mt-1 text-slate-600 dark:text-slate-400">学习导向 · 理论。解释架构背景、取舍与边界。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 dark:border-slate-800/80">
+    <span>Tech Writer Diátaxis Demo · GitHub Pages</span>
+    <span>Updated: <time class="tool-updated font-mono">2026-12-23</time></span>
+  </footer>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+
+    const savedTheme = localStorage.getItem('tw_theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    $('#themeBtn').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('tw_theme', isDark ? 'dark' : 'light');
+    });
+
+    const docs = [
+      {
+        id: 'tutorial',
+        tab: '1. Tutorial（入门教程）',
+        badge: 'Learning · Practical',
+        title: '5 分钟发送你的第一条通知',
+        meta: '路径：tutorials/send-first-notification.md',
+        rule: '拆分要点：只保留安装、发送与验证闭环；砍掉 Webhook 验签、限流细节与队列原理，避免新手在第一步迷失。',
+        md: `# 5 分钟发送你的第一条通知
+
+本教程带你安装 SDK 并发送一条测试通知，确认接入链路可用。
+
+## 前置条件
+- 已在控制台创建项目并获取 \`API Key\`
+- 本地已安装 Node.js 18+
+
+## 步骤 1：安装 SDK
+\`\`\`bash
+npm install @notifyhub/sdk
+\`\`\`
+
+## 步骤 2：发送测试消息
+\`\`\`js
+import { NotifyHub } from '@notifyhub/sdk';
+
+const client = new NotifyHub({ apiKey: process.env.NOTIFYHUB_API_KEY });
+const res = await client.messages.send({
+  channel: 'email',
+  to: 'dev@example.com',
+  template: 'hello-world',
+});
+console.log(res);
+\`\`\`
+
+## 验证结果
+终端输出 \`{ "status": "queued" }\` 即表示通知已成功入队。`
+      },
+      {
+        id: 'howto',
+        tab: '2. How-to（操作指南）',
+        badge: 'Working · Practical',
+        title: '如何配置 Webhook 接收推送结果',
+        meta: '路径：how-to/configure-webhook.md',
+        rule: '拆分要点：假设读者已完成基础接入，直接围绕“接收状态回调”给出前置条件、调用方式与常见排障。',
+        md: `# 如何配置 Webhook 接收推送结果
+
+当你需要在服务端实时获知邮件或短信送达状态时，可按以下步骤注册 Webhook。
+
+## 准备回调地址
+确保接收端可通过公网 HTTPS 访问（不支持 \`localhost\` 或内网 IP）。
+
+## 注册回调
+调用 \`POST /v1/webhooks\` 并订阅所需事件：
+\`\`\`bash
+curl -X POST https://api.notifyhub.example/v1/webhooks \\
+  -H "Authorization: Bearer $NOTIFYHUB_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "url": "https://example.com/webhooks/notifyhub",
+    "events": ["message.sent", "message.failed"]
+  }'
+\`\`\`
+
+## 常见排障
+- **返回 400**：检查 \`url\` 是否为合法公网 HTTPS 地址。
+- **未收到事件**：确认服务端在 5 秒内返回 HTTP \`200 OK\`。`
+      },
+      {
+        id: 'reference',
+        tab: '3. Reference（参考手册）',
+        badge: 'Working · Reference',
+        title: 'Webhook API 与限流参考',
+        meta: '路径：reference/webhooks-and-limits.md',
+        rule: '拆分要点：剥离叙事与背景解释，用字段表与状态码条目呈现精确契约，便于检索与复制。',
+        md: `# Webhook API 与限流参考
+
+## \`POST /v1/webhooks\` 请求体
+
+| 字段 | 类型 | 必填 | 说明 |
+| :--- | :--- | :--- | :--- |
+| \`url\` | string | 是 | 公网 HTTPS 回调地址 |
+| \`events\` | string[] | 是 | 枚举：\`message.sent\`、\`message.failed\` |
+
+## 速率限制与错误码
+- **默认限流**：100 次 / 秒（按租户维度统计）
+- **\`429 Too Many Requests\`**：触发限流；请读取响应头 \`Retry-After\` 后退避重试。`
+      },
+      {
+        id: 'explanation',
+        tab: '4. Explanation（概念解释）',
+        badge: 'Learning · Understanding',
+        title: '为什么 NotifyHub 采用异步队列推送',
+        meta: '路径：explanation/why-async-queue.md',
+        rule: '拆分要点：不写操作步骤，专门解释架构取舍、风险边界与最终一致性代价。',
+        md: `# 为什么 NotifyHub 采用异步队列推送
+
+NotifyHub 在推送引擎中采用异步消息队列，而不是同步等待下游渠道回执。
+
+## 同步调用的风险
+上游网关或客户 Webhook 端点偶发抖动时，同步阻塞会迅速放大延迟并耗尽调用方连接池。
+
+## 架构权衡
+- **收益**：接口校验入队后即可快速返回，峰值流量削峰更平稳。
+- **代价**：状态更新存在最终一致性延迟，因此需要通过 Webhook 回调机制异步回传结果。`
+      }
+    ];
+
+    let active = 0;
+
+    function render() {
+      const d = docs[active];
+      $('#tabs').innerHTML = docs.map((item, i) => `
+        <button type="button" data-i="${i}" class="px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+          i === active
+            ? 'bg-brand-600 text-white shadow-sm'
+            : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-brand-500/50'
+        }">${item.tab}</button>
+      `).join('');
+
+      $('#docTitle').textContent = d.title;
+      $('#docQuadBadge').textContent = d.badge;
+      $('#docMeta').textContent = d.meta;
+      $('#docRule').textContent = d.rule;
+      $('#docCode').textContent = d.md;
+
+      document.querySelectorAll('[data-i]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          active = Number(btn.dataset.i);
+          render();
+        });
+      });
+    }
+
+    $('#copyBtn').addEventListener('click', async () => {
+      const text = docs[active].md;
+      try {
+        await navigator.clipboard.writeText(text);
+        $('#copyBtn').textContent = '已复制 ✓';
+        setTimeout(() => { $('#copyBtn').textContent = '复制 Markdown'; }, 1400);
+      } catch {
+        $('#copyBtn').textContent = '请手动复制';
+        setTimeout(() => { $('#copyBtn').textContent = '复制 Markdown'; }, 1400);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

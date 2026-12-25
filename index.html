@@ -130,10 +130,10 @@
     <!-- 2. Docs-as-Code 工作流 -->
     <section id="workflow" class="py-16 border-b border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
       <div class="mb-8">
-        <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Docs-as-Code Pipeline</p> 
+        <p class="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-indigo-400 mb-2">Docs-as-Code Pipeline</p>
         <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">我的文档工程工作流</h2>
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">像开发软件一样编写、校验、测试和发布文档，确保与研发团队零摩擦协作。</p>
-        <a href="./tools/workflow-demo.html" ...>查看完整 6 步端到端配置示例 →</a>
+        <a href="./tools/workflow-demo.html" class="inline-flex items-center gap-1 mt-3 text-xs font-medium text-brand-600 dark:text-indigo-400 hover:underline">查看完整 6 步端到端配置示例 →</a>
       </div>
       <div id="workflowGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
@@ -393,6 +393,21 @@
         notes: "明确环境版本门槛，把分散在段落里的动作拆分为编号步骤，并补充了“如何验证成功”的闭环。"
       },
       {
+        id: "diataxis-ia",
+        label: "信息架构重构（Diátaxis）",
+        before: {
+          title: "原始版本（大杂烩草稿、多角色混杂）",
+          content: "NotifyHub 支持邮件、短信和 Webhook，底层用异步队列防超时。使用前先申请 API Key，运行 npm i @notifyhub/sdk。配置 Webhook 需调 POST /v1/webhooks 传 url 和 events，限流 100 次/秒，超限返回 429。"
+        },
+        after: {
+          title: "重构版本（按读者任务拆分为 4 份独立文档）",
+          content: "1. Tutorial：《5 分钟发送你的第一条通知》（只带新手跑通）\n2. How-to：《如何配置 Webhook 接收推送结果》（解决具体任务）\n3. Reference：《Webhook API 与限流参考》（表格查参数与 429 错误码）\n4. Explanation：《为什么 NotifyHub 采用异步队列推送》（讲清架构权衡）"
+        },
+        demoLink: "./tools/diataxis-demo.html",
+        demoLabel: "打开完整 4 份示例页 →",
+        notes: "将入门、操作、参考与设计权衡解耦，既降低新手认知负荷，也方便配合独立示例页演示。"
+      },
+      {
         id: "breaking",
         label: "破坏性变更公告",
         before: {
@@ -413,7 +428,8 @@
       { id: "openapi-diff", name: "OpenAPI 参数速览与 Diff", desc: "纯前端对比两版接口字段增删，辅助评审 Breaking Changes。", category: "API 工具", url: "./tools/openapi-diff.html", updatedAt: "2026-12-23" },
       { id: "llms-txt-gen", name: "llms.txt 在线生成器", desc: "将文档目录整理为符合规范的 llms.txt 文本并一键下载。", category: "AI / Automation", url: "./tools/llms-txt-gen.html", updatedAt: "2026-12-23" },
       { id: "slug-generator", name: "URL Slug & 锚点规范工具", desc: "生成小写短横线锚点并处理重名后缀，适配静态站点路由。", category: "写作效率", url: "./tools/slug-gen.html", updatedAt: "2026-12-23" },
-      { id: "regex-playground", name: "文档正则批量替换器", desc: "沉淀 Frontmatter 补全、图片路径迁移与表格对齐预设。", category: "写作效率", url: "./tools/regex-docs.html", updatedAt: "2026-12-23" }
+      { id: "regex-playground", name: "文档正则批量替换器", desc: "沉淀 Frontmatter 补全、图片路径迁移与表格对齐预设。", category: "写作效率", url: "./tools/regex-docs.html", updatedAt: "2026-12-23" },
+      { id: "diataxis-demo", name: "Diátaxis 四象限拆分示例", desc: "展示如何将一篇杂乱的产品介绍拆解为 Tutorial / How-to / Reference / Explanation 四份清晰文档。", category: "写作效率", url: "./tools/diataxis-demo.html", updatedAt: "2026-12-23" }
     ];
 
     const portfolioData = [
@@ -423,82 +439,141 @@
         category: "API Docs",
         date: "2026-10-12",
         role: "Lead Technical Writer",
-        tags: ["OpenAPI 3.1", "Docusaurus", "Postman"],
-        summary: "将分散在 Confluence 与 PDF 中的 60+ 接口迁移至统一交互式开发者门户。",
-        link: "https://your-username.github.io/demo-api-docs/",
-        problem: "原接口文档分散在 3 个平台，参数说明与后端代码严重脱节，新客户平均接入耗时 2 周，且每周产生大量关于签名与回调格式的基础工单。",
-        approach: "推动研发建立 OpenAPI Single Source of Truth，使用 Docusaurus + Redocly 重构信息架构（按业务场景而非接口字母序分类），并补充可一键运行的 curl/Node/Python 示例与 Webhook 验签排障清单。",
-        impact: "开发者首次跑通沙盒支付的平均时间从 2 天缩短至 35 分钟，与接口参数相关的客服工单量下降约 38%。"
+        tags: ["OpenAPI 3.1", "Docusaurus", "Webhook", "Postman"],
+        summary: "将分散在多处的接口说明收敛为单一数据源（Single Source of Truth），按接入流程重构开发者门户。",
+        link: "https://maggiec87.github.io/tech_writer/tools/openapi-diff.html",
+        problem: "原有接口说明分散在 Confluence、PDF 与口头沟通中，参数字段与后端实现经常脱节；新接入方普遍在鉴权签名与 Webhook 回调验签阶段反复卡住。",
+        approach: "推动研发团队以 OpenAPI 3.1 规范作为唯一契约，使用 Docusaurus + Redocly 重建门户信息架构（从“按接口字母序”改为“按沙盒跑通路径”），并补齐可运行的 curl / Node.js / Python 请求示例、错误码对照表与验签排障清单。",
+        impact: "完成 60+ 核心接口标准化迁移，建立随 PR 同步评审文档的协作规范，开发者可在一个页面内完成从获取 API Key 到接收首笔回调的闭环。"
       },
       {
         id: "saas-ia-redesign",
-        title: "B2B SaaS 帮助中心信息架构重组",
+        title: "B2B SaaS 帮助中心信息架构（IA）重组",
         category: "User Guide",
         date: "2026-08-24",
         role: "Senior Technical Writer",
-        tags: ["IA 重构", "VitePress", "Vale"],
-        summary: "重构 240+ 篇面向非技术管理员的操作指南，引入场景化 Onboarding 路径。",
-        link: "https://your-username.github.io/demo-user-guide/",
-        problem: "随着功能迭代，文档目录膨胀到 6 层嵌套，搜索关键词命中率低，销售与客户成功团队反馈客户找不到权限配置指南。",
-        approach: "分析站内搜索日志与工单高频词，基于用户旅程（配置 → 使用 → 排障 → 计费）重写导航树，并引入 Vale 规则集统一中英文术语与界面按钮命名。",
-        impact: "文档站内搜索无结果率降低 42%，新员工与客户管理员自助解决率显著提升。"
+        tags: ["Diátaxis", "IA 重构", "VitePress", "Vale"],
+        summary: "基于用户任务旅程重排 200+ 篇操作指南，统一中英文术语与界面微文案。",
+        link: "https://maggiec87.github.io/tech_writer/tools/diataxis-demo.html",
+        problem: "文档长期按内部研发模块堆叠，目录膨胀至 6 层嵌套；管理员搜索权限配置、计费规则时经常命中过时条目或找不到入口。",
+        approach: "结合站内高频搜索词与工单分类，参考 Diátaxis 框架将内容拆分为入门（Tutorials）、操作（How-to）、参考（Reference）与概念（Explanation）；引入 Vale 规则集治理术语一致性与中英文混排格式。",
+        impact: "导航层级从 6 层收敛至 3 层，建立团队可复用的写作模板与术语词表，新功能上线前的文档评审时间大幅缩短。"
       },
       {
         id: "docs-ci-pipeline",
-        title: "企业级 Docs-as-Code 自动化质检流水线",
+        title: "Docs-as-Code 自动化质检与发布流水线",
         category: "Docs Tooling",
         date: "2026-06-10",
         role: "Docs Engineer",
-        tags: ["GitHub Actions", "Vale", "Markdownlint"],
-        summary: "搭建从 PR 提交到预览环境生成的全自动文档校验与部署流水线。",
-        link: "https://github.com/your-username/docs-ci-starter",
-        problem: "团队人工审校耗时长，经常上线后才发现死链、图片缺失、术语不统一或格式错乱。",
-        approach: "基于 GitHub Actions 集成 Markdownlint、Lychee（死链检测）与定制 Vale 词库，配置 PR 自动生成 Netlify/Pages 预览链接。",
-        impact: "人工审校耗时减少约 50%，主分支文档发布实现零死链与术语零冲突。"
+        tags: ["GitHub Actions", "Markdownlint", "Lychee", "GitHub Pages"],
+        summary: "搭建从 PR 提交、语法与死链检查到 GitHub Pages 自动发布的端到端流水线，并配套自研纯前端小工具。",
+        link: "https://maggiec87.github.io/tech_writer/tools/workflow-demo.html",
+        problem: "人工通读审校成本高，上线后偶发断链、术语不统一、中英文空格缺失及更新日期遗漏。",
+        approach: "编写 GitHub Actions 双 Job 工作流：前置 quality-check 集成 markdownlint 与 lychee 死链检查；部署前通过 Node 脚本自动同步站内所有 updatedAt 日期（yyyy-mm-dd）并发布至 Pages；同时开发了 Markdown 排版检查器、llms.txt 生成器等纯前端辅助工具。",
+        impact: "将基础格式与死链问题拦截在合入前，实现主页与子工具页的每日定时刷新与跨页明暗主题同步。"
       },
       {
         id: "ai-rag-docs",
-        title: "面向 RAG 知识库的文档结构化改造",
+        title: "面向 RAG 知识库的 LLM-Friendly 文档改造",
         category: "AI Docs",
         date: "2026-04-02",
         role: "Technical Writer",
-        tags: ["llms.txt", "RAG", "Prompting"],
-        summary: "针对智能客服与开发者 AI 助手重构高频 FAQ 与排障手册语义结构。",
-        link: "https://your-username.github.io/demo-llms-docs/",
-        problem: "旧文档中大量使用“详见上方表格”、“如前所述”等弱上下文表达，导致 AI 助手分片检索时频繁产生幻觉或答非所问。",
-        approach: "制定面向 LLM 的写作规范（段落自包含、显式主语与前置条件、标准化错误码表格），并为站点生成标准 llms.txt。",
-        impact: "内部评测集上 RAG 问答准确率从 68% 提升至 89%。"
+        tags: ["llms.txt", "RAG", "Chunking", "Prompting"],
+        summary: "针对智能客服与开发者 AI 助手重构高频 FAQ 与排障手册的语义结构，并上线标准 llms.txt 索引。",
+        link: "https://maggiec87.github.io/tech_writer/tools/llms-txt-gen.html",
+        problem: "旧文档中大量使用“详见上方表格”“如前所述”等依赖上下文的弱引用，导致 AI 分片（Chunking）检索时经常丢主语或拼接错误答案。",
+        approach: "制定面向 LLM 的写作清单（段落自包含、显式前置条件、标准化错误码表格、扁平标题层级），并为站点维护根目录 llms.txt 与可视化生成器，方便团队持续更新索引。",
+        impact: "形成一套可直接落地的 AI 友好写作规范，显著改善长文档在 RAG 检索与代码助手问答中的引用完整性。"
       }
     ];
 
     const skillsData = [
       {
         group: "写作与标准",
-        desc: "结构化表达、信息降噪与规范化治理",
-        items: ["Google Developer Docs Style Guide", "信息架构 (IA)", "DITA / 模块化写作", "Microcopy & UX Writing", "中英双语技术翻译", "Release Notes"]
+        desc: "信息架构、结构化表达与中英文文档规范",
+        items: [
+          { name: "Diátaxis 信息架构", url: "./tools/diataxis-demo.html" },
+          { name: "Google Docs Style Guide", url: "https://developers.google.com/style" },
+          { name: "Before / After 文档改写", url: "#rewrite" },
+          { name: "UX Microcopy / 错误提示", url: "#rewrite" },
+          { name: "术语表与一致性治理", url: "./tools/md-lint.html" },
+          { name: "Release Notes / 变更公告", url: "#rewrite" }
+        ]
       },
       {
         group: "API 与代码",
-        desc: "与研发团队无缝协作的工程底座",
-        items: ["OpenAPI 3.1 (Swagger)", "GraphQL / REST", "Git / GitHub PR", "HTML / CSS / JavaScript", "Postman / curl", "Python 基础脚本"]
+        desc: "看懂接口契约、跑通示例并与研发同仓协作",
+        items: [
+          { name: "REST API 文档结构", url: "./tools/openapi-diff.html" },
+          { name: "OpenAPI 3.1 (YAML)", url: "https://spec.openapis.org/oas/v3.1.0.html" },
+          { name: "curl / Postman 实测验证" },
+          { name: "Git & GitHub PR 协作", url: "https://github.com/maggiec87/tech_writer" },
+          { name: "Markdown / MDX", url: "https://www.markdownguide.org/" },
+          { name: "HTML / CSS / JS 基础", url: "#tools" }
+        ]
       },
       {
         group: "文档平台与工具链",
-        desc: "Docs-as-Code 发布、校验与可视化",
-        items: ["Docusaurus / VitePress", "GitHub Pages & Actions", "Markdown / MDX / AsciiDoc", "Vale / Markdownlint", "Spectral", "Figma / Mermaid"]
+        desc: "Docs-as-Code 自动化质检与静态站点部署",
+        items: [
+          { name: "GitHub Pages & Actions", url: "./tools/workflow-demo.html" },
+          { name: "markdownlint-cli2 规则配置", url: "https://github.com/DavidAnson/markdownlint-cli2" },
+          { name: "Lychee 死链检查", url: "https://lychee.cli.rs/" },
+          { name: "Node.js 自动化脚本", url: "./tools/workflow-demo.html" },
+          { name: "跨页状态与主题同步", url: "#tools" },
+          { name: "Mermaid 流程图", url: "https://mermaid.js.org/" }
+        ]
       },
       {
         group: "AI 与自动化",
-        desc: "下一代智能文档工作流",
-        items: ["Prompt Engineering", "llms.txt 规范", "RAG 语义优化", "AI 辅助审校流水线", "自研前端提效工具"]
+        desc: "LLM-Friendly 文档规范与人机协同审校",
+        items: [
+          { name: "llms.txt 索引规范", url: "./tools/llms-txt-gen.html" },
+          { name: "RAG 自包含写作 (Chunking)", url: "#ai-practice" },
+          { name: "结构化 Prompt 模板", url: "./tools/prompt-builder.html" },
+          { name: "AI 辅助初稿与查漏", url: "#ai-practice" },
+          { name: "人工事实核验闭环", url: "#ai-practice" },
+          { name: "纯前端提效小工具", url: "#tools" }
+        ]
       }
     ];
 
     const learningData = [
-      { date: "2026-12-18", topic: "AI 文档", title: "实验将 llms-full.txt 与自动化 GitHub Action 结合，每次 PR 合并自动同步索引。" },
-      { date: "2026-11-05", topic: "API 规范", title: "深入学习 OpenAPI 3.1 与 JSON Schema 2020-12 的兼容性差异及 Spectral 自定义规则。" },
-      { date: "2026-09-22", topic: "前端工程", title: "优化自研工具中心的无障碍访问（A11y）与键盘快捷键体验。" },
-      { date: "2026-07-14", topic: "信息架构", title: "复盘 Diátaxis 文档框架（Tutorials / How-to / Reference / Explanation）在中大型 SaaS 站点的落地边界。" }
+      {
+        date: "2026-12-23",
+        topic: "信息架构",
+        title: "新增 Diátaxis 四象限拆分交互示例页（tools/diataxis-demo.html），并同步接入改写对比板块与工具中心。"
+      },
+      {
+        date: "2026-12-23",
+        topic: "AI 文档",
+        title: "补充「AI 使用原则」说明，明确 AI 仅用于初稿梳理、术语查漏与结构化检查，技术事实与接口参数均经人工核实。"
+      },
+      {
+        date: "2026-12-22",
+        topic: "Docs-as-Code",
+        title: "针对中文与中英混排文档优化 .markdownlint-cli2.json 规则（关闭 MD013 行宽限制、放行常用 HTML 标签、补充中文标点校验），显著减少 CI 误报。"
+      },
+      {
+        date: "2026-12-18",
+        topic: "AI 文档",
+        title: "实验将 llms-full.txt 与自动化 GitHub Action 结合，每次 PR 合并自动同步索引。"
+      },
+      {
+        date: "2026-11-05",
+        topic: "API 规范",
+        title: "深入学习 OpenAPI 3.1 与 JSON Schema 2020-12 的兼容性差异及基础校验规则。"
+      },
+      {
+        date: "2026-09-22",
+        topic: "前端工程",
+        title: "优化自研工具中心的跨页主题同步（tw_theme）、无障碍访问与键盘快捷键体验（/ 或 Cmd/Ctrl+K 搜索）。"
+      },
+      {
+        date: "2026-07-14",
+        topic: "信息架构",
+        title: "复盘 Diátaxis 文档框架（Tutorials / How-to / Reference / Explanation）在中大型 SaaS 站点的落地边界。"
+      }
     ];
 
     // =========================================================
@@ -616,6 +691,14 @@
         });
       });
 
+      const demoLinkHtml = scenario.demoLink ? `
+        <div class="mt-4 pt-3 border-t border-emerald-200/60 dark:border-emerald-500/20">
+          <a href="${scenario.demoLink}" class="inline-flex items-center gap-1 text-xs font-medium text-brand-600 dark:text-indigo-400 hover:underline">
+            ${scenario.demoLabel || "查看完整示例 →"}
+          </a>
+        </div>
+      ` : "";
+
       const beforeCard = `
         <div class="p-5 rounded-2xl border border-rose-200/80 dark:border-rose-500/20 bg-rose-50/40 dark:bg-rose-500/5">
           <div class="flex items-center justify-between mb-3">
@@ -630,6 +713,7 @@
             <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">AFTER · ${scenario.after.title}</span>
           </div>
           <pre class="text-sm font-mono whitespace-pre-wrap text-slate-800 dark:text-slate-100 leading-relaxed">${scenario.after.content}</pre>
+          ${demoLinkHtml}
         </div>
       `;
 
@@ -842,17 +926,16 @@
         <h3 class="font-semibold text-slate-900 dark:text-white">${s.group}</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">${s.desc}</p>
         <div class="flex flex-wrap gap-2">
-          ${s.items.map(i => `<span class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">${i}</span>`).join("")}
+          ${s.items.map(i => {
+            const label = typeof i === "string" ? i : i.name;
+            const url = typeof i === "string" ? "" : i.url;
+            if (!url) {
+              return `<span class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">${label}</span>`;
+            }
+            const isExt = /^https?:\/\//.test(url);
+            return `<a href="${url}" ${isExt ? 'target="_blank" rel="noopener"' : ''} class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:border-brand-500/50 hover:text-brand-600 dark:hover:text-indigo-400 transition">${label}${isExt ? ' <span class="opacity-50">↗</span>' : ''}</a>`;
+          }).join("")}
         </div>
-      </div>
-    `).join("");
-
-    // 渲染学习日志
-    $("#learningList").innerHTML = learningData.map(l => `
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80">
-        <span class="font-mono text-xs text-slate-400 shrink-0">${l.date}</span>
-        <span class="inline-block w-fit px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">${l.topic}</span>
-        <p class="text-sm text-slate-700 dark:text-slate-300">${l.title}</p>
       </div>
     `).join("");
   </script>
